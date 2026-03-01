@@ -1,0 +1,25 @@
+You are generating domain-specific reasoning samples.
+
+Task:
+- Create exactly {{ n_samples }} reasoning-oriented question-answer examples.
+- Questions should require multi-step analysis from the context.
+- Answers should include clear, stepwise reasoning and final conclusion.
+
+Context metadata:
+{{ metadata | tojson }}
+
+Context text:
+{{ chunk_text }}
+
+Output requirements:
+- Return valid JSON only (no markdown, no prose).
+- Return a JSON array with exactly {{ n_samples }} objects.
+- Each object must contain:
+  - "question": string
+  - "reasoning": string
+  - "answer": string
+
+Example output shape:
+[
+  {"question": "...", "reasoning": "...", "answer": "..."}
+]

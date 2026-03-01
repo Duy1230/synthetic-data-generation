@@ -1,0 +1,53 @@
+input:
+  path: "data/domain_data.jsonl"
+  format: "jsonl"
+  text_fields:
+    - "content"
+  id_field: "id"
+  metadata_fields:
+    - "title"
+    - "source"
+  encoding: "utf-8"
+
+chunking:
+  enabled: true
+  max_chunk_size: 2000
+  overlap: 200
+
+llm:
+  base_url: "http://localhost:8000/v1"
+  api_key: "not-needed"
+  model: "your-local-model-name"
+  temperature: 0.7
+  max_tokens: 2048
+  concurrency: 16
+  timeout_seconds: 120
+  retries: 3
+  json_mode: true
+  system_prompt: "You are an expert data generator. Return only valid JSON matching the requested schema."
+
+generation:
+  task_types:
+    - "qa"
+    - "instruct"
+    - "summary"
+    - "reasoning"
+  samples_per_chunk: 3
+  prompt_dir: "prompts"
+
+output:
+  format: "alpaca"
+  path: "output/sft_dataset.jsonl"
+  overwrite: false
+
+quality:
+  min_instruction_length: 10
+  min_response_length: 50
+  max_response_length: 4096
+  dedup: true
+  dedup_threshold: 0.85
+
+checkpoint:
+  enabled: true
+  dir: ".checkpoints"
+  save_every: 100
