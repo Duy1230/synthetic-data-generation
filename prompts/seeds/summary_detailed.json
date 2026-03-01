@@ -1,0 +1,10 @@
+[
+  {
+    "instruction": "Write a detailed summary of the process controls described.",
+    "summary": "The document outlines end-to-end controls including schema checks, confidence scoring, reviewer sign-off, and incident escalation. It emphasizes auditability through logging and periodic governance reviews, ensuring operational reliability and policy compliance."
+  },
+  {
+    "instruction": "Create a comprehensive summary of the operating model.",
+    "summary": "The operating model combines automated validation with human review for edge cases. It defines ownership roles, escalation rules, and release gates, with continuous monitoring to detect drift and trigger remediation."
+  }
+]

@@ -1,0 +1,23 @@
+You are generating instruction-following data.
+
+Task subtype: pros_cons
+Target difficulty: {{ difficulty }}
+
+Seed examples:
+{{ seed_examples | tojson(indent=2) }}
+
+Instructions:
+- Generate exactly {{ n_samples }} pros-and-cons evaluation tasks.
+- Each instruction should ask for balanced trade-off analysis from context evidence.
+- Output should include at least two pros and two cons when possible.
+
+Context metadata:
+{{ metadata | tojson }}
+
+Context text:
+{{ chunk_text }}
+
+Output format:
+- Return valid JSON only.
+- Return a JSON array with exactly {{ n_samples }} objects.
+- Each object: {"instruction": "...", "input": "", "output": "..."}

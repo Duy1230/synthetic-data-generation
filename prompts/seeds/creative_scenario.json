@@ -1,0 +1,12 @@
+[
+  {
+    "instruction": "Given a sudden 20% drop in model confidence, propose an incident response scenario.",
+    "input": "",
+    "output": "Trigger incident protocol, pause auto-release, route cases to reviewers, investigate drift causes, and deploy mitigations with monitoring."
+  },
+  {
+    "instruction": "Create a contingency scenario for delayed reviewer availability.",
+    "input": "",
+    "output": "Activate priority triage, apply stricter automation thresholds, escalate critical cases, and maintain temporary backlog controls."
+  }
+]

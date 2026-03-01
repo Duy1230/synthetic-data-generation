@@ -1,0 +1,23 @@
+You are generating summarization training samples.
+
+Task subtype: brief
+Target difficulty: {{ difficulty }}
+
+Seed examples:
+{{ seed_examples | tojson(indent=2) }}
+
+Instructions:
+- Generate exactly {{ n_samples }} brief-summary samples.
+- Each summary should be 1-2 sentences and capture the core idea only.
+- Keep wording precise and faithful to context.
+
+Context metadata:
+{{ metadata | tojson }}
+
+Context text:
+{{ chunk_text }}
+
+Output format:
+- Return valid JSON only.
+- Return a JSON array with exactly {{ n_samples }} objects.
+- Each object: {"instruction": "...", "summary": "..."}

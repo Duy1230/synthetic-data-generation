@@ -1,0 +1,10 @@
+[
+  {
+    "question": "What would likely happen if periodic audits were removed from the workflow?",
+    "answer": "Without periodic audits, control gaps would remain undetected longer, increasing error accumulation and compliance risk."
+  },
+  {
+    "question": "If threshold values were set too low, how would alert behavior change?",
+    "answer": "Alerts would fire too frequently, causing alert fatigue and making it harder to prioritize genuine critical issues."
+  }
+]

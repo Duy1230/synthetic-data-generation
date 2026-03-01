@@ -1,0 +1,10 @@
+[
+  {
+    "instruction": "Explain the process like I'm five.",
+    "summary": "The system checks its homework before sharing answers. If it is not sure, a person helps before anything goes live."
+  },
+  {
+    "instruction": "Give a kid-friendly summary of the policy.",
+    "summary": "We only use good data, double-check it, and ask a reviewer to say yes before we send it out."
+  }
+]

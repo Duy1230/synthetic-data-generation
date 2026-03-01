@@ -1,0 +1,10 @@
+[
+  {
+    "question": "By what percentage did processing time drop after automation according to the report?",
+    "answer": "Processing time dropped by 35% after automation."
+  },
+  {
+    "question": "If 120 records fail out of 2,000 processed, what is the failure rate?",
+    "answer": "The failure rate is 6%."
+  }
+]

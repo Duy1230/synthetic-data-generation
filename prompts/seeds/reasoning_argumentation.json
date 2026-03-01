@@ -1,0 +1,12 @@
+[
+  {
+    "question": "Argue for keeping a human-in-the-loop stage in this pipeline.",
+    "reasoning": "The process handles high-impact outputs and ambiguous cases; human review mitigates false positives and compliance violations.",
+    "answer": "A human-in-the-loop stage is justified because it improves safety, accountability, and edge-case handling."
+  },
+  {
+    "question": "Argue against skipping periodic audits in production.",
+    "reasoning": "Without audits, drift and silent failures can persist undetected, eroding reliability and governance guarantees.",
+    "answer": "Skipping audits is unsafe because it weakens detection of drift and control breakdowns."
+  }
+]

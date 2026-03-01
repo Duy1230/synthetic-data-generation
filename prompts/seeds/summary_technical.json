@@ -1,0 +1,10 @@
+[
+  {
+    "instruction": "Provide a technical summary emphasizing controls and thresholds.",
+    "summary": "The framework enforces schema conformance, confidence-based gating, and auditable approval workflows, with anomaly monitoring and remediation loops to maintain stable production performance."
+  },
+  {
+    "instruction": "Summarize the architecture for an expert audience.",
+    "summary": "The architecture blends deterministic validation rules with human-in-the-loop review for uncertain cases, supported by governance checkpoints, metrics instrumentation, and incident lifecycle management."
+  }
+]

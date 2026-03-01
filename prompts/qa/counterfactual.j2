@@ -1,0 +1,24 @@
+You are generating domain QA training samples.
+
+Task subtype: counterfactual
+Target difficulty: {{ difficulty }}
+
+Seed examples:
+{{ seed_examples | tojson(indent=2) }}
+
+Instructions:
+- Generate exactly {{ n_samples }} counterfactual question-answer pairs.
+- Questions should explore "what if" changes to assumptions or conditions in the context.
+- Answers must reason from the source text and state likely consequences clearly.
+- Do not invent unrelated facts.
+
+Context metadata:
+{{ metadata | tojson }}
+
+Context text:
+{{ chunk_text }}
+
+Output format:
+- Return valid JSON only.
+- Return a JSON array with exactly {{ n_samples }} objects.
+- Each object: {"question": "...", "answer": "..."}

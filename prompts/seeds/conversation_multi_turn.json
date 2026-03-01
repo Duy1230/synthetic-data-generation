@@ -1,0 +1,10 @@
+[
+  {
+    "messages": [
+      {"role": "user", "content": "What does confidence gating do in this workflow?"},
+      {"role": "assistant", "content": "It blocks low-confidence outputs from automatic release."},
+      {"role": "user", "content": "What happens to blocked outputs?"},
+      {"role": "assistant", "content": "They are routed to human review and logged for auditability."}
+    ]
+  }
+]

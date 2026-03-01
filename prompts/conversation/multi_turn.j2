@@ -1,0 +1,23 @@
+You are generating multi-turn conversation training samples.
+
+Task subtype: multi_turn
+Target difficulty: {{ difficulty }}
+
+Seed examples:
+{{ seed_examples | tojson(indent=2) }}
+
+Instructions:
+- Generate exactly {{ n_samples }} domain-grounded multi-turn dialogues.
+- Each dialogue should contain 4-6 messages alternating user and assistant.
+- The assistant must stay factual and grounded in the provided context.
+
+Context metadata:
+{{ metadata | tojson }}
+
+Context text:
+{{ chunk_text }}
+
+Output format:
+- Return valid JSON only.
+- Return a JSON array with exactly {{ n_samples }} objects.
+- Each object: {"messages": [{"role":"user","content":"..."},{"role":"assistant","content":"..."}]}

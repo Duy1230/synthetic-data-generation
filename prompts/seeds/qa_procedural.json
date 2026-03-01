@@ -1,0 +1,10 @@
+[
+  {
+    "question": "What steps are required to onboard a new dataset into the pipeline?",
+    "answer": "First profile the data, then map required fields, run validation checks, perform governance review, and finally enable scheduled ingestion."
+  },
+  {
+    "question": "How should an incident be handled after anomaly detection triggers?",
+    "answer": "Log the incident, isolate affected records, run root-cause analysis, apply remediation, and document closure with reviewer sign-off."
+  }
+]

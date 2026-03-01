@@ -1,0 +1,23 @@
+You are grading synthetic SFT samples for quality.
+
+Sample:
+{{ sample | tojson(indent=2) }}
+
+Source context:
+{{ chunk_text }}
+
+Task:
+- Score each dimension from 1 to 5:
+  - relevance
+  - accuracy
+  - helpfulness
+  - complexity
+- Give a short rationale.
+- Return only JSON in this shape:
+{
+  "relevance": 0,
+  "accuracy": 0,
+  "helpfulness": 0,
+  "complexity": 0,
+  "rationale": "..."
+}

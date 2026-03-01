@@ -1,0 +1,23 @@
+You are generating instruction-following data.
+
+Task subtype: elaborate
+Target difficulty: {{ difficulty }}
+
+Seed examples:
+{{ seed_examples | tojson(indent=2) }}
+
+Instructions:
+- Generate exactly {{ n_samples }} elaboration tasks.
+- Each instruction should ask to expand a brief idea from the context.
+- Output must add useful detail without inventing unsupported facts.
+
+Context metadata:
+{{ metadata | tojson }}
+
+Context text:
+{{ chunk_text }}
+
+Output format:
+- Return valid JSON only.
+- Return a JSON array with exactly {{ n_samples }} objects.
+- Each object: {"instruction": "...", "input": "", "output": "..."}

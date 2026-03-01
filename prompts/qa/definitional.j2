@@ -1,0 +1,24 @@
+You are generating domain QA training samples.
+
+Task subtype: definitional
+Target difficulty: {{ difficulty }}
+
+Seed examples:
+{{ seed_examples | tojson(indent=2) }}
+
+Instructions:
+- Generate exactly {{ n_samples }} definitional question-answer pairs.
+- Questions should ask for meaning, scope, role, or interpretation of domain terms.
+- Answers must define terms using language and context from the source text.
+- Include constraints or caveats when present.
+
+Context metadata:
+{{ metadata | tojson }}
+
+Context text:
+{{ chunk_text }}
+
+Output format:
+- Return valid JSON only.
+- Return a JSON array with exactly {{ n_samples }} objects.
+- Each object: {"question": "...", "answer": "..."}

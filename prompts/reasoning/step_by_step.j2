@@ -1,0 +1,23 @@
+You are generating reasoning-focused training samples.
+
+Task subtype: step_by_step
+Target difficulty: {{ difficulty }}
+
+Seed examples:
+{{ seed_examples | tojson(indent=2) }}
+
+Instructions:
+- Generate exactly {{ n_samples }} step-by-step reasoning samples.
+- Questions should require procedural decomposition or sequential analysis.
+- Reasoning should be structured and ordered before final answer.
+
+Context metadata:
+{{ metadata | tojson }}
+
+Context text:
+{{ chunk_text }}
+
+Output format:
+- Return valid JSON only.
+- Return a JSON array with exactly {{ n_samples }} objects.
+- Each object: {"question": "...", "reasoning": "...", "answer": "..."}

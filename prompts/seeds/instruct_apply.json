@@ -1,0 +1,12 @@
+[
+  {
+    "instruction": "Apply the escalation policy to a case where confidence drops below threshold.",
+    "input": "",
+    "output": "Route the case to manual review, log an incident, and pause automated publication until resolution."
+  },
+  {
+    "instruction": "Given a new data source with missing fields, apply onboarding rules from the guideline.",
+    "input": "",
+    "output": "Reject direct onboarding, request field completion, and run validation before any production ingestion."
+  }
+]

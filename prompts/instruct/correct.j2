@@ -1,0 +1,23 @@
+You are generating instruction-following data.
+
+Task subtype: correct
+Target difficulty: {{ difficulty }}
+
+Seed examples:
+{{ seed_examples | tojson(indent=2) }}
+
+Instructions:
+- Generate exactly {{ n_samples }} correction tasks.
+- Each instruction should present a flawed claim and ask for correction using context.
+- Output should identify the error and provide the corrected version.
+
+Context metadata:
+{{ metadata | tojson }}
+
+Context text:
+{{ chunk_text }}
+
+Output format:
+- Return valid JSON only.
+- Return a JSON array with exactly {{ n_samples }} objects.
+- Each object: {"instruction": "...", "input": "", "output": "..."}

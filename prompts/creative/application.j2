@@ -1,0 +1,23 @@
+You are generating creative-but-grounded instruction data.
+
+Task subtype: application
+Target difficulty: {{ difficulty }}
+
+Seed examples:
+{{ seed_examples | tojson(indent=2) }}
+
+Instructions:
+- Generate exactly {{ n_samples }} creative application tasks.
+- Each instruction should apply domain concepts to a realistic new scenario.
+- Outputs should be original, practical, and evidence-aligned.
+
+Context metadata:
+{{ metadata | tojson }}
+
+Context text:
+{{ chunk_text }}
+
+Output format:
+- Return valid JSON only.
+- Return a JSON array with exactly {{ n_samples }} objects.
+- Each object: {"instruction":"...", "input":"", "output":"..."}

@@ -1,0 +1,10 @@
+[
+  {
+    "question": "Does the process allow skipping the verification stage for urgent cases?",
+    "answer": "No. The process explicitly requires verification before release, even in urgent workflows."
+  },
+  {
+    "question": "Is user consent required before sharing records externally?",
+    "answer": "Yes. The policy states external sharing must only occur after explicit consent is documented."
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "question": "Evaluate whether fully automated release is suitable for the described environment.",
+    "reasoning": "The environment includes compliance constraints and ambiguous edge cases, which suggests a pure automation approach is risky.",
+    "answer": "Fully automated release is not ideal; a human review gate is more suitable for this environment."
+  },
+  {
+    "question": "Assess the trade-off of increasing confidence thresholds.",
+    "reasoning": "Higher thresholds improve precision but reduce throughput and increase manual review volume.",
+    "answer": "Increasing thresholds improves quality control at the cost of latency and manual workload."
+  }
+]

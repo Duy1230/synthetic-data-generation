@@ -1,0 +1,10 @@
+[
+  {
+    "question": "How does automated triage differ from manual triage in the described workflow?",
+    "answer": "Automated triage is faster and rule-based, while manual triage is slower but handles ambiguous edge cases better."
+  },
+  {
+    "question": "What is the main difference between baseline and enhanced validation modes?",
+    "answer": "Baseline mode performs required checks only, whereas enhanced mode adds anomaly detection and stricter confidence thresholds."
+  }
+]

@@ -1,5 +1,5 @@
 input:
-  path: "data/domain_data.jsonl"
+  path: "../data/domain_data.jsonl"
   format: "jsonl"
   text_fields:
     - "content"
@@ -15,16 +15,26 @@ chunking:
   overlap: 200
 
 llm:
+  backend: "openai_compatible" # openai_compatible | huggingface_local
   base_url: "http://localhost:8000/v1"
   api_key: "not-needed"
   model: "your-local-model-name"
   temperature: 0.7
+  top_p: 0.95
+  top_k: 20
   max_tokens: 2048
   concurrency: 16
   timeout_seconds: 120
   retries: 3
   json_mode: true
   system_prompt: "You are an expert data generator. Return only valid JSON matching the requested schema."
+  hf_model_path: null
+  hf_load_in_4bit: false
+  hf_trust_remote_code: false
+  hf_device_map: "auto"
+  hf_torch_dtype: "auto"
+  hf_use_fast_tokenizer: true
+  hf_enable_thinking: false
 
 generation:
   task_types:
@@ -32,12 +42,21 @@ generation:
     - "instruct"
     - "summary"
     - "reasoning"
+    - "conversation"
+    - "creative"
   samples_per_chunk: 3
-  prompt_dir: "prompts"
+  prompt_dir: "../prompts"
+  difficulty_levels:
+    - "beginner"
+    - "intermediate"
+    - "expert"
+  subtype_selection: "random"
+  subtypes_per_chunk: 2
+  subtype_overrides: {}
 
 output:
   format: "alpaca"
-  path: "output/sft_dataset.jsonl"
+  path: "../output/sft_dataset.jsonl"
   overwrite: false
 
 quality:
@@ -46,8 +65,35 @@ quality:
   max_response_length: 4096
   dedup: true
   dedup_threshold: 0.85
+  min_quality_score: 3.0
+
+quality_pipeline:
+  self_verification:
+    enabled: true
+    similarity_threshold: 0.5
+    apply_task_types:
+      - "qa"
+      - "reasoning"
+      - "conversation"
+  self_refinement:
+    enabled: true
+    max_iterations: 1
+  llm_judge:
+    enabled: true
+    min_score: 3.0
+  evol_instruct:
+    enabled: true
+    strategies:
+      - "deepen"
+      - "constrain"
+      - "concretize"
+      - "widen"
+    apply_task_types:
+      - "instruct"
+      - "reasoning"
+      - "creative"
 
 checkpoint:
   enabled: true
-  dir: ".checkpoints"
+  dir: "../.checkpoints"
   save_every: 100

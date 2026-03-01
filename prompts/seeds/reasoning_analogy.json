@@ -1,0 +1,12 @@
+[
+  {
+    "question": "Use an analogy to explain confidence gating in the workflow.",
+    "reasoning": "Confidence gating is like airport security: only passengers who pass checks proceed, uncertain cases receive extra screening.",
+    "answer": "Confidence gating resembles a security checkpoint where uncertain items go to manual inspection."
+  },
+  {
+    "question": "Give an analogy for audit trails and why they matter.",
+    "reasoning": "Audit trails are like a flight recorder: they capture what happened and when, enabling reconstruction after incidents.",
+    "answer": "Audit trails are a process black box that enables reliable incident investigation."
+  }
+]

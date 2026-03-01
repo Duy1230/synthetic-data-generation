@@ -6,7 +6,15 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field, model_validator
 
-TaskType = Literal["qa", "instruct", "summary", "reasoning"]
+TaskType = Literal[
+    "qa",
+    "instruct",
+    "summary",
+    "reasoning",
+    "conversation",
+    "creative",
+]
+Difficulty = Literal["beginner", "intermediate", "expert"]
 OutputFormat = Literal["alpaca", "sharegpt", "openai_chat"]
 InputFormat = Literal["json", "jsonl"]
 
@@ -42,9 +50,12 @@ class GeneratedSample(BaseModel):
 
     sample_id: str
     task_type: TaskType
+    subtype: str = "general"
+    difficulty: Difficulty = "intermediate"
     instruction: str = Field(min_length=1)
     input: str = ""
     output: str = Field(min_length=1)
+    quality_score: float | None = None
     source_doc_id: str
     source_chunk_id: str
     metadata: dict[str, Any] = Field(default_factory=dict)

@@ -1,0 +1,12 @@
+[
+  {
+    "instruction": "Apply the governance controls to a new data-sharing initiative with external partners.",
+    "input": "",
+    "output": "Define data classifications, enforce consent checks, require approval gates, and enable continuous audit logging before sharing."
+  },
+  {
+    "instruction": "Use the quality policy to design a rollout plan for a new high-risk feature.",
+    "input": "",
+    "output": "Start with pilot release, set conservative thresholds, monitor anomalies, and require reviewer sign-off before wider rollout."
+  }
+]

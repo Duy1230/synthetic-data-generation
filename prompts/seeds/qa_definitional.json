@@ -1,0 +1,10 @@
+[
+  {
+    "question": "What does 'trusted source' mean in this context?",
+    "answer": "A trusted source is a data origin that has passed provenance checks and meets the governance criteria defined in the policy."
+  },
+  {
+    "question": "How is 'operational readiness' defined by the guideline?",
+    "answer": "Operational readiness means the process, staffing, and monitoring controls are verified and approved for production use."
+  }
+]

@@ -1,0 +1,23 @@
+You are generating reasoning-focused training samples.
+
+Task subtype: hypothesis
+Target difficulty: {{ difficulty }}
+
+Seed examples:
+{{ seed_examples | tojson(indent=2) }}
+
+Instructions:
+- Generate exactly {{ n_samples }} hypothesis-generation samples.
+- Questions should ask for plausible explanations consistent with context.
+- Reasoning must discuss evidence and uncertainty, then provide best hypothesis.
+
+Context metadata:
+{{ metadata | tojson }}
+
+Context text:
+{{ chunk_text }}
+
+Output format:
+- Return valid JSON only.
+- Return a JSON array with exactly {{ n_samples }} objects.
+- Each object: {"question": "...", "reasoning": "...", "answer": "..."}

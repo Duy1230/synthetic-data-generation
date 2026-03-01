@@ -1,0 +1,12 @@
+[
+  {
+    "question": "What is the most plausible reason incident volume spiked after schema updates?",
+    "reasoning": "A likely explanation is partial compatibility between old and new schema mappings, causing validation mismatches.",
+    "answer": "The spike likely came from schema compatibility gaps that introduced record-format errors."
+  },
+  {
+    "question": "Hypothesize why reviewer backlog increased despite stable data volume.",
+    "reasoning": "If model confidence fell due to drift, more cases would be routed to manual review even with unchanged volume.",
+    "answer": "A confidence drop from drift likely increased escalation to reviewers, creating backlog."
+  }
+]

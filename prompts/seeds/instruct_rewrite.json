@@ -1,0 +1,12 @@
+[
+  {
+    "instruction": "Rewrite the procedure in a concise, executive-friendly style.",
+    "input": "",
+    "output": "Validate inputs, run checks, escalate issues, and publish only after approval."
+  },
+  {
+    "instruction": "Paraphrase the technical note in simpler wording while preserving meaning.",
+    "input": "",
+    "output": "The system scores each record and blocks low-confidence results until reviewed."
+  }
+]

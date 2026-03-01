@@ -1,0 +1,12 @@
+[
+  {
+    "instruction": "Elaborate on why periodic review improves model reliability.",
+    "input": "",
+    "output": "Periodic review surfaces drift and recurring failure modes, enabling targeted fixes before quality degrades."
+  },
+  {
+    "instruction": "Expand the brief note on fallback logic into an actionable explanation.",
+    "input": "",
+    "output": "Fallback logic routes uncertain cases to manual review, preventing low-confidence automation from reaching users."
+  }
+]

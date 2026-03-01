@@ -1,0 +1,94 @@
+input:
+  path: "../data/dummy_domain.jsonl"
+  format: "jsonl"
+  text_fields:
+    - "content"
+  id_field: "id"
+  metadata_fields:
+    - "title"
+    - "source"
+  encoding: "utf-8"
+
+chunking:
+  enabled: false
+  max_chunk_size: 2000
+  overlap: 200
+
+llm:
+  backend: "huggingface_local"
+  model: "Qwen/Qwen3-1.7B"
+  hf_model_path: null
+  hf_load_in_4bit: false
+  hf_trust_remote_code: true
+  hf_device_map: "cuda:0"
+  hf_torch_dtype: "float16"
+  hf_use_fast_tokenizer: true
+  hf_enable_thinking: false
+  base_url: "http://localhost:8000/v1"
+  api_key: "not-needed"
+  temperature: 0.7
+  top_p: 0.8
+  top_k: 20
+  max_tokens: 256
+  concurrency: 1
+  timeout_seconds: 120
+  retries: 1
+  json_mode: false
+  system_prompt: "You are an expert data generator. Return only valid JSON matching the requested schema."
+
+generation:
+  task_types:
+    - "qa"
+  samples_per_chunk: 1
+  prompt_dir: "../prompts"
+  difficulty_levels:
+    - "intermediate"
+  subtype_selection: "all"
+  subtypes_per_chunk: 1
+  subtype_overrides:
+    qa:
+      - "factual"
+
+output:
+  format: "alpaca"
+  path: "../output/dummy_sft_qwen3.jsonl"
+  overwrite: true
+
+quality:
+  min_instruction_length: 1
+  min_response_length: 1
+  max_response_length: 4096
+  dedup: false
+  dedup_threshold: 0.85
+  min_quality_score: null
+
+quality_pipeline:
+  self_verification:
+    enabled: false
+    similarity_threshold: 0.5
+    apply_task_types:
+      - "qa"
+      - "reasoning"
+      - "conversation"
+  self_refinement:
+    enabled: false
+    max_iterations: 1
+  llm_judge:
+    enabled: false
+    min_score: 3.0
+  evol_instruct:
+    enabled: false
+    strategies:
+      - "deepen"
+      - "constrain"
+      - "concretize"
+      - "widen"
+    apply_task_types:
+      - "instruct"
+      - "reasoning"
+      - "creative"
+
+checkpoint:
+  enabled: false
+  dir: "../.checkpoints"
+  save_every: 100

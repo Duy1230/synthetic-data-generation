@@ -160,7 +160,14 @@ def record_to_sample(
     seed = f"{index}:{instruction}:{input_text}:{output}"
     sample_id = hashlib.sha1(seed.encode("utf-8")).hexdigest()[:20]
     task_type = str(metadata.get("task_type", "instruct"))
-    if task_type not in {"qa", "instruct", "summary", "reasoning"}:
+    if task_type not in {
+        "qa",
+        "instruct",
+        "summary",
+        "reasoning",
+        "conversation",
+        "creative",
+    }:
         task_type = "instruct"
     try:
         return GeneratedSample(

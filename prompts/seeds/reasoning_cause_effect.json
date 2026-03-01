@@ -1,0 +1,12 @@
+[
+  {
+    "question": "Why does delayed anomaly handling increase downstream risk?",
+    "reasoning": "Delayed handling allows erroneous records to propagate into dependent processes and decisions, compounding impact over time.",
+    "answer": "It increases downstream risk because unresolved anomalies spread errors through later stages."
+  },
+  {
+    "question": "How can stricter validation reduce incident frequency?",
+    "reasoning": "Stricter validation blocks malformed data early, preventing failure patterns from reaching production operations.",
+    "answer": "By catching bad inputs earlier, stricter validation lowers incident frequency."
+  }
+]

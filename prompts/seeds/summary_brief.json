@@ -1,0 +1,10 @@
+[
+  {
+    "instruction": "Summarize the policy in 1-2 sentences.",
+    "summary": "The policy enforces validation and review controls before release to ensure quality and compliance."
+  },
+  {
+    "instruction": "Provide a short summary of the workflow.",
+    "summary": "Data is ingested, checked, reviewed, and published only after passing confidence and governance gates."
+  }
+]

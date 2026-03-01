@@ -1,0 +1,12 @@
+[
+  {
+    "instruction": "List the prerequisites required before deployment.",
+    "input": "",
+    "output": "Prerequisites: validated schema, completed tests, reviewer approval, rollback plan."
+  },
+  {
+    "instruction": "List the main risks called out in the process documentation.",
+    "input": "",
+    "output": "Main risks: data drift, incomplete metadata, delayed incident response, and weak auditability."
+  }
+]

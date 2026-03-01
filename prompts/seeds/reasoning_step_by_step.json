@@ -1,0 +1,12 @@
+[
+  {
+    "question": "How should a low-confidence prediction be handled step by step?",
+    "reasoning": "First detect low confidence, then route to review queue, validate manually, record outcome, and update monitoring.",
+    "answer": "Route low-confidence predictions through review, validation, logging, and monitoring updates in sequence."
+  },
+  {
+    "question": "What is the sequence for onboarding a new source safely?",
+    "reasoning": "Profile source data, map schema, run validation tests, obtain governance approval, and enable controlled rollout.",
+    "answer": "Use staged onboarding: profiling, mapping, testing, approval, then rollout."
+  }
+]

@@ -85,7 +85,19 @@ def validate_config_command(
         json.dumps(
             {
                 "input.path": runtime_config.input.path,
+                "llm.backend": runtime_config.llm.backend,
+                "llm.model": runtime_config.llm.model,
+                "llm.hf_model_path": runtime_config.llm.hf_model_path,
+                "llm.hf_load_in_4bit": runtime_config.llm.hf_load_in_4bit,
                 "generation.prompt_dir": runtime_config.generation.prompt_dir,
+                "generation.task_types": runtime_config.generation.task_types,
+                "generation.subtype_selection": runtime_config.generation.subtype_selection,
+                "generation.subtypes_per_chunk": runtime_config.generation.subtypes_per_chunk,
+                "generation.difficulty_levels": runtime_config.generation.difficulty_levels,
+                "quality_pipeline.self_verification.enabled": runtime_config.quality_pipeline.self_verification.enabled,
+                "quality_pipeline.self_refinement.enabled": runtime_config.quality_pipeline.self_refinement.enabled,
+                "quality_pipeline.llm_judge.enabled": runtime_config.quality_pipeline.llm_judge.enabled,
+                "quality_pipeline.evol_instruct.enabled": runtime_config.quality_pipeline.evol_instruct.enabled,
                 "output.path": runtime_config.output.path,
                 "checkpoint.dir": runtime_config.checkpoint.dir,
                 "run_hash": runtime_config.run_hash(),
@@ -108,7 +120,7 @@ def stats_command(
 def convert_command(
     input_path: Path = typer.Option(..., "--input", "-i", help="Input JSONL dataset path."),
     output_path: Path = typer.Option(..., "--output", "-o", help="Output JSONL dataset path."),
-    output_format: OutputFormat = typer.Option(..., "--format", "-f", help="Output format."),
+    output_format: str = typer.Option(..., "--format", "-f", help="Output format."),
     input_format: str = typer.Option(
         "auto",
         "--input-format",
@@ -126,10 +138,18 @@ def convert_command(
             "Invalid --input-format. Use one of: auto, alpaca, sharegpt, openai_chat."
         )
 
+    normalized_output_format: OutputFormat
+    if output_format in {"alpaca", "sharegpt", "openai_chat"}:
+        normalized_output_format = cast(OutputFormat, output_format)
+    else:
+        raise typer.BadParameter(
+            "Invalid --format. Use one of: alpaca, sharegpt, openai_chat."
+        )
+
     converted, skipped = convert_dataset(
         input_path=input_path,
         output_path=output_path,
-        output_format=output_format,
+        output_format=normalized_output_format,
         input_format=normalized_input_format,
     )
     rprint(

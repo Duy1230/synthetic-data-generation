@@ -1,0 +1,23 @@
+You are generating follow-up conversation training samples.
+
+Task subtype: follow_up
+Target difficulty: {{ difficulty }}
+
+Seed examples:
+{{ seed_examples | tojson(indent=2) }}
+
+Instructions:
+- Generate exactly {{ n_samples }} dialogues where the user asks follow-up questions.
+- Include clarification, correction, or deeper probing in later turns.
+- Keep responses grounded in context with consistent terminology.
+
+Context metadata:
+{{ metadata | tojson }}
+
+Context text:
+{{ chunk_text }}
+
+Output format:
+- Return valid JSON only.
+- Return a JSON array with exactly {{ n_samples }} objects.
+- Each object: {"messages": [{"role":"user","content":"..."},{"role":"assistant","content":"..."}]}

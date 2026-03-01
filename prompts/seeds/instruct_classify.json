@@ -1,0 +1,12 @@
+[
+  {
+    "instruction": "Classify the described incident as operational, compliance, or data-quality and justify.",
+    "input": "",
+    "output": "Classification: data-quality incident, because schema mismatch caused invalid downstream records."
+  },
+  {
+    "instruction": "Label each workflow stage as preventive, detective, or corrective control.",
+    "input": "",
+    "output": "Validation: preventive; monitoring alerts: detective; remediation workflow: corrective."
+  }
+]

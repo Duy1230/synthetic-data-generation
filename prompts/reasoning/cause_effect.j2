@@ -1,0 +1,23 @@
+You are generating reasoning-focused training samples.
+
+Task subtype: cause_effect
+Target difficulty: {{ difficulty }}
+
+Seed examples:
+{{ seed_examples | tojson(indent=2) }}
+
+Instructions:
+- Generate exactly {{ n_samples }} cause-effect reasoning samples.
+- Questions should ask how one factor affects another.
+- Responses must include "reasoning" and final "answer", both grounded in context.
+
+Context metadata:
+{{ metadata | tojson }}
+
+Context text:
+{{ chunk_text }}
+
+Output format:
+- Return valid JSON only.
+- Return a JSON array with exactly {{ n_samples }} objects.
+- Each object: {"question": "...", "reasoning": "...", "answer": "..."}

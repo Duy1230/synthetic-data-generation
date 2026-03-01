@@ -1,0 +1,10 @@
+[
+  {
+    "question": "Why does the system require duplicate checks before publishing records?",
+    "answer": "Duplicate checks prevent inconsistent records, which in turn reduces downstream reconciliation failures."
+  },
+  {
+    "question": "How does delayed metadata tagging affect retrieval quality?",
+    "answer": "Delayed tagging weakens indexing quality, causing lower retrieval precision and slower manual correction cycles."
+  }
+]

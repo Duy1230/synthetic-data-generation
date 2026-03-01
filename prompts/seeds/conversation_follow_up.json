@@ -1,0 +1,10 @@
+[
+  {
+    "messages": [
+      {"role": "user", "content": "Can we skip validation when traffic is high?"},
+      {"role": "assistant", "content": "No, validation remains mandatory."},
+      {"role": "user", "content": "Then how do we keep latency manageable?"},
+      {"role": "assistant", "content": "Use staged processing and prioritize urgent items while preserving required checks."}
+    ]
+  }
+]

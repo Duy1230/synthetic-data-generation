@@ -1,0 +1,12 @@
+[
+  {
+    "instruction": "Extract all compliance checkpoints mentioned in the text.",
+    "input": "",
+    "output": "Compliance checkpoints: source validation, reviewer approval, audit logging."
+  },
+  {
+    "instruction": "Identify all roles and their responsibilities from the policy excerpt.",
+    "input": "",
+    "output": "Roles: operator (execution), reviewer (quality gate), owner (final accountability)."
+  }
+]

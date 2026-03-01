@@ -1,0 +1,10 @@
+[
+  {
+    "question": "Why is staged rollout recommended before full deployment?",
+    "answer": "Because the text indicates early pilot feedback reduces risk and allows process corrections before full-scale impact."
+  },
+  {
+    "question": "What can be inferred about data quality requirements from the validation steps?",
+    "answer": "The validation sequence implies high data quality is mandatory since multiple checks are required before downstream use."
+  }
+]

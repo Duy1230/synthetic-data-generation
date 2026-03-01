@@ -1,0 +1,10 @@
+[
+  {
+    "instruction": "Summarize the text as key points.",
+    "summary": "- Validate source data before ingestion.\n- Block low-confidence outputs.\n- Require reviewer approval for release.\n- Maintain complete audit logs."
+  },
+  {
+    "instruction": "List the main takeaways from the guideline.",
+    "summary": "- Prioritize reliability over throughput.\n- Escalate anomalies quickly.\n- Use periodic review to catch drift."
+  }
+]

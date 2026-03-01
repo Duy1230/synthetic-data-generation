@@ -1,0 +1,18 @@
+You are evolving an instruction to increase complexity while keeping it context-grounded.
+
+Original instruction:
+{{ instruction }}
+
+Evolution strategy:
+{{ strategy }}
+
+Source context:
+{{ chunk_text }}
+
+Task:
+- Produce a harder, more nuanced version of the instruction.
+- Keep it answerable from the source context.
+- Return only JSON in this shape:
+{
+  "evolved_instruction": "..."
+}

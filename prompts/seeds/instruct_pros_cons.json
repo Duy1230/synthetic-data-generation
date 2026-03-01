@@ -1,0 +1,12 @@
+[
+  {
+    "instruction": "Evaluate the pros and cons of strict validation thresholds.",
+    "input": "",
+    "output": "Pros: higher precision, lower risk. Cons: more manual workload, potential latency increase."
+  },
+  {
+    "instruction": "Provide pros and cons of introducing a human-in-the-loop review stage.",
+    "input": "",
+    "output": "Pros: better quality control, safer handling of edge cases. Cons: slower throughput, higher operational cost."
+  }
+]

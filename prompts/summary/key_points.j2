@@ -1,0 +1,23 @@
+You are generating summarization training samples.
+
+Task subtype: key_points
+Target difficulty: {{ difficulty }}
+
+Seed examples:
+{{ seed_examples | tojson(indent=2) }}
+
+Instructions:
+- Generate exactly {{ n_samples }} key-point summary samples.
+- Summaries should present major takeaways as short bullet-like lines.
+- Include only points supported by context.
+
+Context metadata:
+{{ metadata | tojson }}
+
+Context text:
+{{ chunk_text }}
+
+Output format:
+- Return valid JSON only.
+- Return a JSON array with exactly {{ n_samples }} objects.
+- Each object: {"instruction": "...", "summary": "..."}

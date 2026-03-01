@@ -1,0 +1,23 @@
+You are generating creative-but-grounded instruction data.
+
+Task subtype: scenario
+Target difficulty: {{ difficulty }}
+
+Seed examples:
+{{ seed_examples | tojson(indent=2) }}
+
+Instructions:
+- Generate exactly {{ n_samples }} scenario-based tasks.
+- Each instruction should present a hypothetical situation tied to context constraints.
+- Output should provide a reasoned response or action plan.
+
+Context metadata:
+{{ metadata | tojson }}
+
+Context text:
+{{ chunk_text }}
+
+Output format:
+- Return valid JSON only.
+- Return a JSON array with exactly {{ n_samples }} objects.
+- Each object: {"instruction":"...", "input":"", "output":"..."}

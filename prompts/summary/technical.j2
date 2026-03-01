@@ -1,0 +1,23 @@
+You are generating summarization training samples.
+
+Task subtype: technical
+Target difficulty: {{ difficulty }}
+
+Seed examples:
+{{ seed_examples | tojson(indent=2) }}
+
+Instructions:
+- Generate exactly {{ n_samples }} technical-summary samples.
+- Preserve domain terminology, assumptions, and critical caveats.
+- Summaries should target an expert audience.
+
+Context metadata:
+{{ metadata | tojson }}
+
+Context text:
+{{ chunk_text }}
+
+Output format:
+- Return valid JSON only.
+- Return a JSON array with exactly {{ n_samples }} objects.
+- Each object: {"instruction": "...", "summary": "..."}

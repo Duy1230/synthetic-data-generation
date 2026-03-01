@@ -1,0 +1,12 @@
+[
+  {
+    "instruction": "Compare manual and automated validation based on the document.",
+    "input": "",
+    "output": "Automated validation is faster and consistent; manual validation handles ambiguous edge cases better."
+  },
+  {
+    "instruction": "Compare baseline monitoring to enhanced monitoring in terms of outcomes.",
+    "input": "",
+    "output": "Baseline catches obvious failures, while enhanced monitoring detects subtle anomalies earlier."
+  }
+]

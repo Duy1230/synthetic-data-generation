@@ -1,0 +1,12 @@
+[
+  {
+    "instruction": "Explain the confidence-threshold policy in plain language.",
+    "input": "",
+    "output": "If the system is not sure enough, it does not auto-publish and asks a human to check first."
+  },
+  {
+    "instruction": "Simplify the governance section for a new team member.",
+    "input": "",
+    "output": "Follow the checklist, get reviewer sign-off, and keep clear records of every change."
+  }
+]

@@ -52,6 +52,14 @@ class QualityFilter:
         output = sample.output.strip()
         if not instruction or not output:
             return False
+        if (
+            self._config.min_quality_score is not None
+            and (
+                sample.quality_score is None
+                or sample.quality_score < self._config.min_quality_score
+            )
+        ):
+            return False
         if len(instruction) < self._config.min_instruction_length:
             return False
         if len(output) < self._config.min_response_length:

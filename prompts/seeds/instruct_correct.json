@@ -1,0 +1,12 @@
+[
+  {
+    "instruction": "Correct this statement using the context: 'Audit logs are optional for internal runs.'",
+    "input": "",
+    "output": "Corrected: Audit logs are required for internal runs to preserve traceability and compliance."
+  },
+  {
+    "instruction": "Fix the claim: 'Any record can be auto-published regardless of confidence score.'",
+    "input": "",
+    "output": "Corrected: Only records above the configured confidence threshold can be auto-published."
+  }
+]

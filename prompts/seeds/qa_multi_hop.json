@@ -1,0 +1,10 @@
+[
+  {
+    "question": "How do governance checks and confidence scoring jointly determine release eligibility?",
+    "answer": "Records are eligible only when governance checks pass and confidence scores exceed the release threshold, combining compliance and quality criteria."
+  },
+  {
+    "question": "Why does the document link schema mapping to reduced incident rates?",
+    "answer": "Schema mapping lowers format mismatches, which reduces validation failures and therefore decreases operational incidents."
+  }
+]

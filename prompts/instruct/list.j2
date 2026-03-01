@@ -1,0 +1,23 @@
+You are generating instruction-following data.
+
+Task subtype: list
+Target difficulty: {{ difficulty }}
+
+Seed examples:
+{{ seed_examples | tojson(indent=2) }}
+
+Instructions:
+- Generate exactly {{ n_samples }} list-generation tasks.
+- Each instruction should ask for a list of key points, steps, requirements, or risks.
+- Output should use clear, non-redundant bullet-like structure.
+
+Context metadata:
+{{ metadata | tojson }}
+
+Context text:
+{{ chunk_text }}
+
+Output format:
+- Return valid JSON only.
+- Return a JSON array with exactly {{ n_samples }} objects.
+- Each object: {"instruction": "...", "input": "", "output": "..."}
