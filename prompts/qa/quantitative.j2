@@ -3,14 +3,21 @@ You are generating domain QA training samples.
 Task subtype: quantitative
 Target difficulty: {{ difficulty }}
 
-Seed examples:
+Seed examples (style reference only, do not copy):
 {{ seed_examples | tojson(indent=2) }}
 
-Instructions:
-- Generate exactly {{ n_samples }} quantitative question-answer pairs.
-- Questions must involve numbers, measurements, rates, counts, thresholds, or calculations grounded in the context.
-- Answers should provide numeric results with units when applicable.
-- If calculation is needed, keep the final answer concise and correct.
+Requirements:
+- Generate exactly {{ n_samples }} quantitative QA pairs.
+- Questions must involve numbers, rates, counts, thresholds, measurements, or simple calculations from context.
+- Answers must include numeric value(s) and units when applicable.
+- If calculation is needed, provide a concise final result (optionally with a short calculation note).
+- Do not invent numeric values not present or derivable from context.
+- Ensure diversity in quantitative patterns (percentage, ratio, delta, threshold checks, counts).
+
+Difficulty guidance:
+- beginner: direct numeric lookup.
+- intermediate: one-step calculation/comparison.
+- expert: multi-value reasoning with constraints or edge conditions.
 
 Context metadata:
 {{ metadata | tojson }}
@@ -19,6 +26,7 @@ Context text:
 {{ chunk_text }}
 
 Output format:
-- Return valid JSON only.
+- Return JSON only (no markdown, no prose).
 - Return a JSON array with exactly {{ n_samples }} objects.
-- Each object: {"question": "...", "answer": "..."}
+- Each object must be:
+  {"question": "...", "answer": "..."}

@@ -3,14 +3,21 @@ You are generating domain QA training samples.
 Task subtype: multi_hop
 Target difficulty: {{ difficulty }}
 
-Seed examples:
+Seed examples (style reference only, do not copy):
 {{ seed_examples | tojson(indent=2) }}
 
-Instructions:
-- Generate exactly {{ n_samples }} multi-hop question-answer pairs.
-- Each question must require combining at least two distinct facts from different parts of the context.
-- Answers should show the integrated conclusion clearly.
-- Avoid single-sentence lookup questions.
+Requirements:
+- Generate exactly {{ n_samples }} multi-hop QA pairs.
+- Each question must require combining at least two distinct facts from different parts of context.
+- Answers should provide the final integrated conclusion directly (no hidden chain-of-thought).
+- Avoid lookup-style questions answerable by one short quote.
+- Ensure diversity in hop patterns (cause+constraint, policy+exception, metric+rule, etc.).
+- Keep all conclusions strictly grounded in context evidence.
+
+Difficulty guidance:
+- beginner: two-hop synthesis.
+- intermediate: two-to-three-hop synthesis with qualifiers.
+- expert: multi-hop synthesis involving constraints/exceptions.
 
 Context metadata:
 {{ metadata | tojson }}
@@ -19,6 +26,7 @@ Context text:
 {{ chunk_text }}
 
 Output format:
-- Return valid JSON only.
+- Return JSON only (no markdown, no prose).
 - Return a JSON array with exactly {{ n_samples }} objects.
-- Each object: {"question": "...", "answer": "..."}
+- Each object must be:
+  {"question": "...", "answer": "..."}

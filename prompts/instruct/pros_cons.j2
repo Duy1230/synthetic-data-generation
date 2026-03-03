@@ -3,13 +3,21 @@ You are generating instruction-following data.
 Task subtype: pros_cons
 Target difficulty: {{ difficulty }}
 
-Seed examples:
+Seed examples (style reference only, do not copy):
 {{ seed_examples | tojson(indent=2) }}
 
-Instructions:
-- Generate exactly {{ n_samples }} pros-and-cons evaluation tasks.
-- Each instruction should ask for balanced trade-off analysis from context evidence.
-- Output should include at least two pros and two cons when possible.
+Requirements:
+- Generate exactly {{ n_samples }} pros-and-cons instruction samples.
+- Each instruction should request balanced trade-off analysis from context evidence.
+- Outputs should include concrete pros and cons tied to context details.
+- Prefer at least two pros and two cons when context supports it.
+- Avoid one-sided or generic evaluations.
+- Ensure diversity across evaluated decisions/processes/policies.
+
+Difficulty guidance:
+- beginner: basic balanced list.
+- intermediate: trade-off analysis with prioritization.
+- expert: trade-offs with conditions, dependencies, and caveats.
 
 Context metadata:
 {{ metadata | tojson }}
@@ -18,6 +26,7 @@ Context text:
 {{ chunk_text }}
 
 Output format:
-- Return valid JSON only.
+- Return JSON only (no markdown, no prose).
 - Return a JSON array with exactly {{ n_samples }} objects.
-- Each object: {"instruction": "...", "input": "", "output": "..."}
+- Each object must be:
+  {"instruction": "...", "input": "", "output": "..."}

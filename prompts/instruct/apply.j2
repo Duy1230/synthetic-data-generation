@@ -3,13 +3,21 @@ You are generating instruction-following data.
 Task subtype: apply
 Target difficulty: {{ difficulty }}
 
-Seed examples:
+Seed examples (style reference only, do not copy):
 {{ seed_examples | tojson(indent=2) }}
 
-Instructions:
-- Generate exactly {{ n_samples }} application tasks.
-- Each instruction should ask the model to apply domain rules/concepts to a scenario.
-- Output must show practical reasoning grounded in context.
+Requirements:
+- Generate exactly {{ n_samples }} application instruction samples.
+- Each instruction should ask to apply domain rules/concepts to a realistic scenario.
+- Outputs should provide practical, context-grounded decisions or action plans.
+- Include key assumptions and relevant constraints where needed.
+- Ensure diversity across scenario types (incident, rollout, compliance, quality control, etc.).
+- Avoid generic advice detached from context.
+
+Difficulty guidance:
+- beginner: apply one rule to one scenario.
+- intermediate: apply multiple rules with prioritization.
+- expert: apply rules under conflicting constraints or trade-offs.
 
 Context metadata:
 {{ metadata | tojson }}
@@ -18,6 +26,7 @@ Context text:
 {{ chunk_text }}
 
 Output format:
-- Return valid JSON only.
+- Return JSON only (no markdown, no prose).
 - Return a JSON array with exactly {{ n_samples }} objects.
-- Each object: {"instruction": "...", "input": "", "output": "..."}
+- Each object must be:
+  {"instruction": "...", "input": "", "output": "..."}

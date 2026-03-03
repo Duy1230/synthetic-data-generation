@@ -3,13 +3,20 @@ You are generating instruction-following data.
 Task subtype: rewrite
 Target difficulty: {{ difficulty }}
 
-Seed examples:
+Seed examples (style reference only, do not copy):
 {{ seed_examples | tojson(indent=2) }}
 
-Instructions:
-- Generate exactly {{ n_samples }} rewrite/paraphrase tasks.
-- Each instruction should ask for rewriting content for clarity, tone, or style.
-- Output must preserve original meaning and key facts.
+Requirements:
+- Generate exactly {{ n_samples }} rewrite/paraphrase instruction samples.
+- Instructions should request changing style/tone/clarity while preserving meaning.
+- Outputs must retain all critical facts, constraints, and numbers from context.
+- Avoid decorative rewrites that lose precision.
+- Ensure diversity in rewrite goals (concise, formal, plain-language, executive summary, etc.).
+
+Difficulty guidance:
+- beginner: straightforward paraphrase.
+- intermediate: paraphrase with tone/style target.
+- expert: rewrite with strict constraints (length, format, audience).
 
 Context metadata:
 {{ metadata | tojson }}
@@ -18,6 +25,7 @@ Context text:
 {{ chunk_text }}
 
 Output format:
-- Return valid JSON only.
+- Return JSON only (no markdown, no prose).
 - Return a JSON array with exactly {{ n_samples }} objects.
-- Each object: {"instruction": "...", "input": "", "output": "..."}
+- Each object must be:
+  {"instruction": "...", "input": "", "output": "..."}

@@ -5,18 +5,37 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+from enum import Enum
 from pathlib import Path
-from typing import cast
 
 import typer
 from rich import print as rprint
 
-from src.config import AppConfig, load_config
+from src.config import AppConfig, LLMAutoPreference, LLMProvider, load_config
 from src.formatters import convert_dataset, dataset_stats
 from src.generator import generate_dataset
 from src.schemas import OutputFormat
 
 app = typer.Typer(help="Synthetic SFT data generator CLI.")
+
+
+class ConvertInputFormatOption(str, Enum):
+    AUTO = "auto"
+    ALPACA = "alpaca"
+    SHAREGPT = "sharegpt"
+    OPENAI_CHAT = "openai_chat"
+    OPEN_CHAT = "open_chat"
+
+
+class LLMMethodOption(str, Enum):
+    AUTO = "auto"
+    OPENAI_COMPATIBLE = "openai_compatible"
+    HF_TRANSFORMERS = "hf_transformers"
+
+
+class LLMAutoPreferenceOption(str, Enum):
+    OPENAI_COMPATIBLE = "openai_compatible"
+    HF_TRANSFORMERS = "hf_transformers"
 
 
 def _configure_logging(verbose: bool) -> None:
@@ -55,11 +74,36 @@ def _resolve_config_paths(config: AppConfig, config_path: Path) -> AppConfig:
 def generate_command(
     config: Path = typer.Option(..., "--config", "-c", help="Path to YAML config file."),
     verbose: bool = typer.Option(False, "--verbose", help="Enable debug logging."),
+    llm_method: LLMMethodOption | None = typer.Option(
+        None,
+        "--llm-method",
+        help="Override llm.provider for this run: auto, openai_compatible, hf_transformers.",
+    ),
+    llm_preference: LLMAutoPreferenceOption | None = typer.Option(
+        None,
+        "--llm-preference",
+        help=(
+            "When llm-method/provider is auto, choose preferred backend first: "
+            "openai_compatible or hf_transformers."
+        ),
+    ),
 ) -> None:
     """Runs synthetic dataset generation pipeline."""
     _configure_logging(verbose=verbose)
     loaded_config = load_config(config)
     runtime_config = _resolve_config_paths(loaded_config, config_path=config)
+
+    llm_updates: dict[str, object] = {}
+    if llm_method is not None:
+        llm_updates["provider"] = LLMProvider(llm_method.value)
+    if llm_preference is not None:
+        llm_updates["auto_preference"] = LLMAutoPreference(llm_preference.value)
+    if llm_updates:
+        runtime_config = runtime_config.model_copy(
+            update={
+                "llm": runtime_config.llm.model_copy(update=llm_updates),
+            }
+        )
 
     stats = asyncio.run(generate_dataset(runtime_config))
     rprint(
@@ -85,10 +129,9 @@ def validate_config_command(
         json.dumps(
             {
                 "input.path": runtime_config.input.path,
-                "llm.backend": runtime_config.llm.backend,
+                "llm.provider": runtime_config.llm.provider,
+                "llm.auto_preference": runtime_config.llm.auto_preference,
                 "llm.model": runtime_config.llm.model,
-                "llm.hf_model_path": runtime_config.llm.hf_model_path,
-                "llm.hf_load_in_4bit": runtime_config.llm.hf_load_in_4bit,
                 "generation.prompt_dir": runtime_config.generation.prompt_dir,
                 "generation.task_types": runtime_config.generation.task_types,
                 "generation.subtype_selection": runtime_config.generation.subtype_selection,
@@ -99,6 +142,9 @@ def validate_config_command(
                 "quality_pipeline.llm_judge.enabled": runtime_config.quality_pipeline.llm_judge.enabled,
                 "quality_pipeline.evol_instruct.enabled": runtime_config.quality_pipeline.evol_instruct.enabled,
                 "output.path": runtime_config.output.path,
+                "output.file_type": runtime_config.output.file_type,
+                "output.include_source": runtime_config.output.include_source,
+                "output.include_source_context": runtime_config.output.include_source_context,
                 "checkpoint.dir": runtime_config.checkpoint.dir,
                 "run_hash": runtime_config.run_hash(),
             },
@@ -109,7 +155,12 @@ def validate_config_command(
 
 @app.command("stats")
 def stats_command(
-    input_path: Path = typer.Option(..., "--input", "-i", help="Input JSONL dataset path."),
+    input_path: Path = typer.Option(
+        ...,
+        "--input",
+        "-i",
+        help="Input dataset path (.jsonl or .json).",
+    ),
 ) -> None:
     """Displays basic dataset statistics."""
     result = dataset_stats(input_path)
@@ -118,38 +169,39 @@ def stats_command(
 
 @app.command("convert")
 def convert_command(
-    input_path: Path = typer.Option(..., "--input", "-i", help="Input JSONL dataset path."),
-    output_path: Path = typer.Option(..., "--output", "-o", help="Output JSONL dataset path."),
-    output_format: str = typer.Option(..., "--format", "-f", help="Output format."),
-    input_format: str = typer.Option(
-        "auto",
+    input_path: Path = typer.Option(
+        ...,
+        "--input",
+        "-i",
+        help="Input dataset path (.jsonl or .json).",
+    ),
+    output_path: Path = typer.Option(
+        ...,
+        "--output",
+        "-o",
+        help="Output dataset path (.jsonl or .json).",
+    ),
+    output_format: OutputFormat = typer.Option(..., "--format", "-f", help="Output format."),
+    input_format: ConvertInputFormatOption = typer.Option(
+        ConvertInputFormatOption.AUTO,
         "--input-format",
-        help="Input format: auto, alpaca, sharegpt, or openai_chat.",
+        help=(
+            "Input format: auto, alpaca, sharegpt, openai_chat, or open_chat "
+            "(legacy alias)."
+        ),
     ),
 ) -> None:
     """Converts dataset from one format to another."""
     normalized_input_format: OutputFormat | None
-    if input_format == "auto":
+    if input_format == ConvertInputFormatOption.AUTO:
         normalized_input_format = None
-    elif input_format in {"alpaca", "sharegpt", "openai_chat"}:
-        normalized_input_format = cast(OutputFormat, input_format)
     else:
-        raise typer.BadParameter(
-            "Invalid --input-format. Use one of: auto, alpaca, sharegpt, openai_chat."
-        )
-
-    normalized_output_format: OutputFormat
-    if output_format in {"alpaca", "sharegpt", "openai_chat"}:
-        normalized_output_format = cast(OutputFormat, output_format)
-    else:
-        raise typer.BadParameter(
-            "Invalid --format. Use one of: alpaca, sharegpt, openai_chat."
-        )
+        normalized_input_format = OutputFormat(input_format.value)
 
     converted, skipped = convert_dataset(
         input_path=input_path,
         output_path=output_path,
-        output_format=normalized_output_format,
+        output_format=output_format,
         input_format=normalized_input_format,
     )
     rprint(

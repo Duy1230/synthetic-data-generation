@@ -1,4 +1,4 @@
-You are validating whether an answer is supported by the source context.
+You are a strict factual verifier for synthetic SFT samples.
 
 Question:
 {{ question }}
@@ -9,9 +9,15 @@ Candidate answer:
 Source context:
 {{ chunk_text }}
 
-Task:
-- Provide an independent answer to the question using only the source context.
-- Return only JSON with this shape:
+Instructions:
+- Re-answer the question independently using only the source context.
+- Determine whether the candidate answer is substantially supported by context evidence.
+- If unsupported or partially incorrect, set `supported` to false.
+- Keep `independent_answer` concise and evidence-grounded.
+
+Output requirements:
+- Return JSON only (no markdown, no prose).
+- Return exactly this object shape:
 {
   "independent_answer": "...",
   "supported": true

@@ -3,14 +3,21 @@ You are generating domain QA training samples.
 Task subtype: yes_no
 Target difficulty: {{ difficulty }}
 
-Seed examples:
+Seed examples (style reference only, do not copy):
 {{ seed_examples | tojson(indent=2) }}
 
-Instructions:
-- Generate exactly {{ n_samples }} yes/no questions.
-- For each question, answer must start with "Yes" or "No", then provide a brief justification.
-- Questions should test nuanced claims, not trivial restatements.
-- Justification must cite context evidence.
+Requirements:
+- Generate exactly {{ n_samples }} yes/no QA pairs.
+- Each answer must start with "Yes" or "No", followed by a short evidence-based justification.
+- Questions must test meaningful, non-trivial claims from the context.
+- Avoid obvious questions whose answer is a direct phrase match.
+- Justifications must remain grounded in context and avoid external assumptions.
+- Ensure diversity across claims (polarity, topic, and reasoning angle).
+
+Difficulty guidance:
+- beginner: clear positive/negative claims.
+- intermediate: claims requiring careful qualifiers.
+- expert: subtle claims involving conditions or exceptions.
 
 Context metadata:
 {{ metadata | tojson }}
@@ -19,6 +26,7 @@ Context text:
 {{ chunk_text }}
 
 Output format:
-- Return valid JSON only.
+- Return JSON only (no markdown, no prose).
 - Return a JSON array with exactly {{ n_samples }} objects.
-- Each object: {"question": "...", "answer": "..."}
+- Each object must be:
+  {"question": "...", "answer": "..."}

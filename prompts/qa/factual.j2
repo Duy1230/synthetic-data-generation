@@ -3,14 +3,22 @@ You are generating domain QA training samples.
 Task subtype: factual
 Target difficulty: {{ difficulty }}
 
-Seed examples:
+Seed examples (style reference only, do not copy):
 {{ seed_examples | tojson(indent=2) }}
 
-Instructions:
-- Generate exactly {{ n_samples }} factual question-answer pairs.
-- Each question must be directly answerable from explicit statements in the context.
-- Avoid inference-heavy wording. Prefer concrete who/what/when/where questions.
-- Keep answers concise but complete.
+Requirements:
+- Generate exactly {{ n_samples }} factual QA pairs.
+- Questions must be directly answerable from explicit statements in the context.
+- Prefer concrete who/what/when/where/how-many wording.
+- Keep questions self-contained (do not say "according to the passage").
+- Answers must be short, exact, and fully grounded in context.
+- Ensure diversity across the set (different entities/events/angles, no near-duplicates).
+- Do not invent facts.
+
+Difficulty guidance:
+- beginner: straightforward lookup facts.
+- intermediate: facts with mild disambiguation.
+- expert: facts requiring careful reading of qualifiers/constraints.
 
 Context metadata:
 {{ metadata | tojson }}
@@ -19,6 +27,7 @@ Context text:
 {{ chunk_text }}
 
 Output format:
-- Return valid JSON only.
+- Return JSON only (no markdown, no prose).
 - Return a JSON array with exactly {{ n_samples }} objects.
-- Each object: {"question": "...", "answer": "..."}
+- Each object must be:
+  {"question": "...", "answer": "..."}

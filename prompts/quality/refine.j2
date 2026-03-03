@@ -1,4 +1,4 @@
-You are improving a synthetic SFT sample based on critique feedback.
+You are refining a synthetic SFT sample using reviewer feedback.
 
 Original sample:
 {{ sample | tojson(indent=2) }}
@@ -9,10 +9,16 @@ Critique:
 Source context:
 {{ chunk_text }}
 
-Task:
-- Rewrite the sample to address issues.
-- Preserve task intent but improve clarity, factuality, and usefulness.
-- Return only JSON in this shape:
+Instructions:
+- Rewrite the sample to resolve critique issues.
+- Preserve original task intent and domain relevance.
+- Improve factual grounding, clarity, specificity, and usefulness.
+- Do not introduce unsupported claims.
+- Keep the output concise and training-ready.
+
+Output requirements:
+- Return JSON only (no markdown, no prose).
+- Return exactly this object shape:
 {
   "instruction": "...",
   "input": "...",

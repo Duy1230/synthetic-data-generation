@@ -3,13 +3,21 @@ You are generating instruction-following data.
 Task subtype: classify
 Target difficulty: {{ difficulty }}
 
-Seed examples:
+Seed examples (style reference only, do not copy):
 {{ seed_examples | tojson(indent=2) }}
 
-Instructions:
-- Generate exactly {{ n_samples }} classification tasks.
-- Each instruction should request labeling/categorizing content from the context.
-- Output should include the assigned class and short rationale.
+Requirements:
+- Generate exactly {{ n_samples }} classification instruction samples.
+- Each instruction should ask to assign label(s)/category based on context.
+- Outputs must include the predicted class and short context-based rationale.
+- Use clear class definitions in the instruction when possible.
+- Ensure diversity in classification objectives (risk type, stage, severity, control type, etc.).
+- Avoid ambiguous classes that cannot be justified from context.
+
+Difficulty guidance:
+- beginner: single-label clear class.
+- intermediate: classification with rationale and borderline distinction.
+- expert: multi-label or hierarchical classification with constraints.
 
 Context metadata:
 {{ metadata | tojson }}
@@ -18,6 +26,7 @@ Context text:
 {{ chunk_text }}
 
 Output format:
-- Return valid JSON only.
+- Return JSON only (no markdown, no prose).
 - Return a JSON array with exactly {{ n_samples }} objects.
-- Each object: {"instruction": "...", "input": "", "output": "..."}
+- Each object must be:
+  {"instruction": "...", "input": "", "output": "..."}

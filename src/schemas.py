@@ -2,21 +2,49 @@
 
 from __future__ import annotations
 
-from typing import Any, Literal
+from enum import Enum
+from typing import Any
 
 from pydantic import BaseModel, Field, model_validator
 
-TaskType = Literal[
-    "qa",
-    "instruct",
-    "summary",
-    "reasoning",
-    "conversation",
-    "creative",
-]
-Difficulty = Literal["beginner", "intermediate", "expert"]
-OutputFormat = Literal["alpaca", "sharegpt", "openai_chat"]
-InputFormat = Literal["json", "jsonl"]
+class StringEnum(str, Enum):
+    """String-valued enum with value-style string rendering."""
+
+    def __str__(self) -> str:
+        return str(self.value)
+
+
+class TaskType(StringEnum):
+    QA = "qa"
+    INSTRUCT = "instruct"
+    SUMMARY = "summary"
+    REASONING = "reasoning"
+    CONVERSATION = "conversation"
+    CREATIVE = "creative"
+
+
+class Difficulty(StringEnum):
+    BEGINNER = "beginner"
+    INTERMEDIATE = "intermediate"
+    EXPERT = "expert"
+
+
+class InputFormat(StringEnum):
+    JSON = "json"
+    JSONL = "jsonl"
+
+
+class OutputFormat(StringEnum):
+    """Supported output dataset formats.
+
+    Note:
+        `OPEN_CHAT` is kept for backward compatibility with older configs/CLIs.
+    """
+
+    ALPACA = "alpaca"
+    SHAREGPT = "sharegpt"
+    OPENAI_CHAT = "openai_chat"
+    OPEN_CHAT = "open_chat"
 
 
 class DomainDocument(BaseModel):
@@ -51,7 +79,7 @@ class GeneratedSample(BaseModel):
     sample_id: str
     task_type: TaskType
     subtype: str = "general"
-    difficulty: Difficulty = "intermediate"
+    difficulty: Difficulty = Difficulty.INTERMEDIATE
     instruction: str = Field(min_length=1)
     input: str = ""
     output: str = Field(min_length=1)

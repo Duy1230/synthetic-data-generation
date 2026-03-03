@@ -1,6 +1,6 @@
 input:
-  path: "../data/domain_data.jsonl"
-  format: "jsonl"
+  path: "../data/dummy_domain.json"
+  format: "json"
   text_fields:
     - "content"
   id_field: "id"
@@ -15,74 +15,82 @@ chunking:
   overlap: 200
 
 llm:
-  backend: "openai_compatible" # openai_compatible | huggingface_local
+  provider: "auto"  # auto | openai_compatible | hf_transformers
+  auto_preference: "openai_compatible"  # openai_compatible | hf_transformers
   base_url: "http://localhost:8000/v1"
   api_key: "not-needed"
-  model: "your-local-model-name"
+  model: "Qwen/Qwen3-1.7B"
   temperature: 0.7
   top_p: 0.95
   top_k: 20
   max_tokens: 2048
-  concurrency: 16
+  concurrency: 1
   timeout_seconds: 120
   retries: 3
   json_mode: true
-  system_prompt: "You are an expert data generator. Return only valid JSON matching the requested schema."
-  hf_model_path: null
-  hf_load_in_4bit: false
-  hf_trust_remote_code: false
   hf_device_map: "auto"
-  hf_torch_dtype: "auto"
-  hf_use_fast_tokenizer: true
+  hf_torch_dtype: "auto"  # auto | float16 | bfloat16 | float32
+  hf_trust_remote_code: true
+  hf_cache_dir: null
   hf_enable_thinking: false
+  preflight_check: true
+  preflight_timeout_seconds: 2.0
+  system_prompt: >-
+    You are a senior synthetic SFT dataset curator.
+    Your job is to generate high-quality, diverse, domain-grounded training examples.
+    Always follow these rules:
+    1) Use only the provided context and metadata; never use outside facts.
+    2) Never hallucinate. If a draft item is not fully supported by context, rewrite it to be supportable.
+    3) Maximize diversity across items in intent, phrasing, and difficulty while staying on-topic.
+    4) Follow the requested schema exactly (field names, count, and types).
+    5) Return JSON only. No markdown, no code fences, no commentary.
+    6) Keep outputs concise, clear, and directly useful for supervised fine-tuning.
 
 generation:
   task_types:
     - "qa"
-    - "instruct"
-    - "summary"
-    - "reasoning"
-    - "conversation"
-    - "creative"
-  samples_per_chunk: 3
+  samples_per_chunk: 1
   prompt_dir: "../prompts"
   difficulty_levels:
     - "beginner"
     - "intermediate"
     - "expert"
   subtype_selection: "random"
-  subtypes_per_chunk: 2
+  subtypes_per_chunk: 1
   subtype_overrides: {}
 
 output:
   format: "alpaca"
-  path: "../output/sft_dataset.jsonl"
-  overwrite: false
+  path: "../output/sft_dataset.json"
+  overwrite: true
+  file_type: "auto"  # auto | jsonl | json
+  include_source: true
+  include_source_context: true
 
 quality:
-  min_instruction_length: 10
-  min_response_length: 50
+  min_instruction_length: 1
+  min_response_length: 1
   max_response_length: 4096
-  dedup: true
+  dedup: false
   dedup_threshold: 0.85
-  min_quality_score: 3.0
+  min_quality_score: null
 
 quality_pipeline:
   self_verification:
-    enabled: true
+    enabled: false
     similarity_threshold: 0.5
     apply_task_types:
       - "qa"
       - "reasoning"
       - "conversation"
   self_refinement:
-    enabled: true
+    enabled: false
     max_iterations: 1
   llm_judge:
-    enabled: true
+    enabled: false
     min_score: 3.0
   evol_instruct:
-    enabled: true
+    enabled: false
     strategies:
       - "deepen"
       - "constrain"

@@ -3,13 +3,20 @@ You are generating instruction-following data.
 Task subtype: correct
 Target difficulty: {{ difficulty }}
 
-Seed examples:
+Seed examples (style reference only, do not copy):
 {{ seed_examples | tojson(indent=2) }}
 
-Instructions:
-- Generate exactly {{ n_samples }} correction tasks.
-- Each instruction should present a flawed claim and ask for correction using context.
-- Output should identify the error and provide the corrected version.
+Requirements:
+- Generate exactly {{ n_samples }} correction instruction samples.
+- Each instruction should present an incorrect claim and request correction using context evidence.
+- Outputs should: (1) identify the error, (2) provide corrected statement, (3) keep correction concise.
+- Keep corrections factual and context-grounded.
+- Ensure diversity in error types (numerical error, policy mismatch, missing condition, wrong causality, etc.).
+
+Difficulty guidance:
+- beginner: single obvious factual error.
+- intermediate: error involving qualifier/condition.
+- expert: subtle multi-part error with nuanced correction.
 
 Context metadata:
 {{ metadata | tojson }}
@@ -18,6 +25,7 @@ Context text:
 {{ chunk_text }}
 
 Output format:
-- Return valid JSON only.
+- Return JSON only (no markdown, no prose).
 - Return a JSON array with exactly {{ n_samples }} objects.
-- Each object: {"instruction": "...", "input": "", "output": "..."}
+- Each object must be:
+  {"instruction": "...", "input": "", "output": "..."}

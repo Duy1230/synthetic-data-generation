@@ -3,13 +3,21 @@ You are generating instruction-following data.
 Task subtype: compare
 Target difficulty: {{ difficulty }}
 
-Seed examples:
+Seed examples (style reference only, do not copy):
 {{ seed_examples | tojson(indent=2) }}
 
-Instructions:
-- Generate exactly {{ n_samples }} comparison tasks.
-- Each instruction should request comparison between two items/processes from context.
-- Output should include both differences and overlaps when available.
+Requirements:
+- Generate exactly {{ n_samples }} comparison instruction samples.
+- Each instruction should request a structured comparison between two context-grounded items.
+- Outputs should cover meaningful dimensions (e.g., speed, risk, cost, reliability, constraints).
+- Include similarities and differences where available.
+- Ensure diversity by varying compared items and dimensions.
+- Avoid unsupported subjective claims.
+
+Difficulty guidance:
+- beginner: single-dimension comparison.
+- intermediate: multi-dimension comparison.
+- expert: nuanced comparison including caveats/trade-offs.
 
 Context metadata:
 {{ metadata | tojson }}
@@ -18,6 +26,7 @@ Context text:
 {{ chunk_text }}
 
 Output format:
-- Return valid JSON only.
+- Return JSON only (no markdown, no prose).
 - Return a JSON array with exactly {{ n_samples }} objects.
-- Each object: {"instruction": "...", "input": "", "output": "..."}
+- Each object must be:
+  {"instruction": "...", "input": "", "output": "..."}

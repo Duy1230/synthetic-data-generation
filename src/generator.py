@@ -14,7 +14,7 @@ from rich.progress import Progress, SpinnerColumn, TextColumn, TimeElapsedColumn
 from src.checkpoint import CheckpointManager
 from src.chunker import iter_document_chunks
 from src.client import LLMClient
-from src.config import AppConfig
+from src.config import AppConfig, SubtypeSelection
 from src.evol_instruct import EvolInstructEngine
 from src.filters import QualityFilter
 from src.formatters import DatasetWriter
@@ -22,7 +22,7 @@ from src.loader import iter_domain_documents
 from src.parser import ResponseParser
 from src.prompt_manager import PromptManager
 from src.quality_pipeline import QualityPipeline
-from src.schemas import CheckpointState, GeneratedSample, TaskType, TextChunk
+from src.schemas import CheckpointState, Difficulty, GeneratedSample, TaskType, TextChunk
 
 LOGGER = logging.getLogger(__name__)
 
@@ -63,9 +63,9 @@ def _select_subtypes(
 
     count = min(config.generation.subtypes_per_chunk, len(available_subtypes))
     strategy = config.generation.subtype_selection
-    if strategy == "all":
+    if strategy == SubtypeSelection.ALL:
         return available_subtypes
-    if strategy == "random":
+    if strategy == SubtypeSelection.RANDOM:
         return random.sample(available_subtypes, count)
 
     # round_robin
@@ -82,7 +82,7 @@ def _select_difficulty(
     task_offset: int,
     subtype_offset: int,
     config: AppConfig,
-) -> str:
+) -> Difficulty:
     levels = config.generation.difficulty_levels
     index = (chunk_index + task_offset + subtype_offset) % len(levels)
     return levels[index]
@@ -288,6 +288,9 @@ async def generate_dataset(config: AppConfig) -> GenerationStats:
         output_path=output_path,
         output_format=config.output.format,
         append=append_mode,
+        output_file_type=config.output.file_type,
+        include_source=config.output.include_source,
+        include_source_context=config.output.include_source_context,
     )
 
     stats = GenerationStats(

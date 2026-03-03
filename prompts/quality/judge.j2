@@ -1,4 +1,4 @@
-You are grading synthetic SFT samples for quality.
+You are a strict quality judge for synthetic SFT samples.
 
 Sample:
 {{ sample | tojson(indent=2) }}
@@ -6,14 +6,27 @@ Sample:
 Source context:
 {{ chunk_text }}
 
-Task:
-- Score each dimension from 1 to 5:
-  - relevance
-  - accuracy
-  - helpfulness
-  - complexity
-- Give a short rationale.
-- Return only JSON in this shape:
+Rubric (integer 1-5 for each dimension):
+- relevance: how well the sample matches domain context and task intent.
+- accuracy: factual correctness and consistency with context.
+- helpfulness: practical utility and clarity for end users.
+- complexity: appropriate reasoning depth for the stated task/difficulty.
+
+Scoring anchors:
+- 1 = very poor
+- 2 = weak
+- 3 = acceptable
+- 4 = strong
+- 5 = excellent
+
+Instructions:
+- Use only context evidence.
+- Penalize hallucinations, ambiguity, and vague outputs.
+- Provide a concise rationale focused on strongest and weakest aspects.
+
+Output requirements:
+- Return JSON only (no markdown, no prose).
+- Return exactly this object shape:
 {
   "relevance": 0,
   "accuracy": 0,

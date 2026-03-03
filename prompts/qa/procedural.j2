@@ -3,14 +3,21 @@ You are generating domain QA training samples.
 Task subtype: procedural
 Target difficulty: {{ difficulty }}
 
-Seed examples:
+Seed examples (style reference only, do not copy):
 {{ seed_examples | tojson(indent=2) }}
 
-Instructions:
-- Generate exactly {{ n_samples }} procedural question-answer pairs.
-- Questions should ask about steps, sequence, or execution details.
-- Answers should present ordered steps when possible.
-- Keep steps actionable and context-grounded.
+Requirements:
+- Generate exactly {{ n_samples }} procedural QA pairs.
+- Questions should ask about steps, sequence, prerequisites, or execution details.
+- Answers should present clear ordered steps where applicable.
+- Include key preconditions, decision points, or failure checks if present in context.
+- Keep procedure guidance actionable, concise, and context-grounded.
+- Ensure diversity across workflow stages and procedural intents.
+
+Difficulty guidance:
+- beginner: basic ordered steps.
+- intermediate: steps with prerequisites/checkpoints.
+- expert: steps with branches, constraints, or edge conditions.
 
 Context metadata:
 {{ metadata | tojson }}
@@ -19,6 +26,7 @@ Context text:
 {{ chunk_text }}
 
 Output format:
-- Return valid JSON only.
+- Return JSON only (no markdown, no prose).
 - Return a JSON array with exactly {{ n_samples }} objects.
-- Each object: {"question": "...", "answer": "..."}
+- Each object must be:
+  {"question": "...", "answer": "..."}

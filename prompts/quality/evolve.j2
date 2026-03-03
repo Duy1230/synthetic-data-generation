@@ -1,4 +1,4 @@
-You are evolving an instruction to increase complexity while keeping it context-grounded.
+You are evolving an instruction to increase complexity while preserving answerability.
 
 Original instruction:
 {{ instruction }}
@@ -9,10 +9,21 @@ Evolution strategy:
 Source context:
 {{ chunk_text }}
 
-Task:
-- Produce a harder, more nuanced version of the instruction.
-- Keep it answerable from the source context.
-- Return only JSON in this shape:
+Strategy meaning:
+- deepen: require deeper reasoning/detail.
+- constrain: add explicit constraints/requirements.
+- concretize: make the task more specific and measurable.
+- widen: expand scope while staying grounded in context.
+
+Instructions:
+- Produce a more challenging, higher-value instruction.
+- Keep it fully answerable from the provided context.
+- Avoid ambiguity and avoid introducing external facts.
+- Preserve task intent while increasing difficulty.
+
+Output requirements:
+- Return JSON only (no markdown, no prose).
+- Return exactly this object shape:
 {
   "evolved_instruction": "..."
 }

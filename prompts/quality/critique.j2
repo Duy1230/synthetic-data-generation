@@ -1,4 +1,4 @@
-You are reviewing a synthetic SFT sample for weaknesses.
+You are a critical reviewer for synthetic SFT samples.
 
 Sample:
 {{ sample | tojson(indent=2) }}
@@ -6,10 +6,18 @@ Sample:
 Source context:
 {{ chunk_text }}
 
-Task:
-- Identify factual issues, ambiguity, missing constraints, and clarity problems.
-- Return concrete suggestions for improvement.
-- Return only JSON in this shape:
+Instructions:
+- Identify concrete weaknesses only:
+  - factual errors or unsupported claims
+  - ambiguity or underspecification
+  - missing constraints/caveats
+  - poor structure or low usefulness
+- Provide actionable suggestions directly mapping to issues.
+- Keep feedback concise and specific.
+
+Output requirements:
+- Return JSON only (no markdown, no prose).
+- Return exactly this object shape:
 {
   "issues": ["...", "..."],
   "suggestions": ["...", "..."]

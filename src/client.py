@@ -6,6 +6,8 @@ import asyncio
 import logging
 import random
 import re
+import socket
+from urllib.parse import urlparse
 from typing import Any
 
 from openai import (
@@ -16,32 +18,31 @@ from openai import (
     RateLimitError,
 )
 
-from src.config import LLMConfig
+from src.config import (
+    HFTorchDType,
+    LLMAutoPreference,
+    LLMConfig,
+    LLMProvider,
+)
 
 LOGGER = logging.getLogger(__name__)
-_THINK_BLOCK_RE = re.compile(r"<think>.*?</think>", re.DOTALL | re.IGNORECASE)
+_THINK_BLOCK_PATTERN = re.compile(
+    r"<think>.*?</think>", re.DOTALL | re.IGNORECASE)
 
 
 class LLMClient:
-    """Async client supporting OpenAI-compatible and local HF backends."""
+    """Client supporting API and local HF checkpoint backends."""
 
     def __init__(self, config: LLMConfig):
         self._config = config
         self._semaphore = asyncio.Semaphore(config.concurrency)
+        self._provider = config.provider
         self._client: AsyncOpenAI | None = None
-        self._hf_model: Any | None = None
-        self._hf_tokenizer: Any | None = None
+        self._hf_tokenizer: Any = None
+        self._hf_model: Any = None
+        self._hf_lock = asyncio.Lock()
 
-        if config.backend == "openai_compatible":
-            self._client = AsyncOpenAI(
-                base_url=config.base_url,
-                api_key=config.api_key,
-                timeout=float(config.timeout_seconds),
-            )
-        elif config.backend == "huggingface_local":
-            self._initialize_huggingface_backend()
-        else:
-            raise ValueError(f"Unsupported llm.backend: {config.backend}")
+        self._initialize_provider()
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -54,11 +55,96 @@ class LLMClient:
         ]
 
         async with self._semaphore:
-            if self._config.backend == "openai_compatible":
-                return await self._generate_openai_with_retries(messages=messages)
-            return await self._generate_hf_with_retries(messages=messages)
+            if self._provider == LLMProvider.HF_TRANSFORMERS:
+                return await self._generate_hf_with_retries(messages=messages)
+            return await self._generate_with_retries(messages=messages)
 
-    async def _generate_openai_with_retries(self, messages: list[dict[str, str]]) -> str:
+    def _initialize_provider(self) -> None:
+        if self._provider == LLMProvider.OPENAI_COMPATIBLE:
+            self._initialize_openai_backend(strict_preflight=True)
+            return
+        if self._provider == LLMProvider.HF_TRANSFORMERS:
+            self._initialize_hf_backend()
+            return
+        if self._provider == LLMProvider.AUTO:
+            self._initialize_auto_provider()
+            return
+        raise ValueError(f"Unsupported llm.provider: {self._provider}")
+
+    def _initialize_auto_provider(self) -> None:
+        if self._config.auto_preference == LLMAutoPreference.OPENAI_COMPATIBLE:
+            candidates = [LLMProvider.OPENAI_COMPATIBLE, LLMProvider.HF_TRANSFORMERS]
+        else:
+            candidates = [LLMProvider.HF_TRANSFORMERS, LLMProvider.OPENAI_COMPATIBLE]
+
+        errors: dict[str, str] = {}
+        for candidate in candidates:
+            try:
+                if candidate == LLMProvider.OPENAI_COMPATIBLE:
+                    self._initialize_openai_backend(strict_preflight=True)
+                else:
+                    self._initialize_hf_backend()
+                self._provider = candidate
+                LOGGER.info(
+                    "Selected llm.provider=%s (auto preference=%s)",
+                    self._provider.value,
+                    self._config.auto_preference.value,
+                )
+                return
+            except Exception as exc:  # noqa: BLE001
+                errors[candidate.value] = str(exc)
+                self._client = None
+                self._hf_model = None
+                self._hf_tokenizer = None
+
+        error_lines = "\n".join(f"- {name}: {reason}" for name, reason in errors.items())
+        raise RuntimeError(
+            "Unable to initialize any LLM backend in auto mode. "
+            "Tried providers in order:\n"
+            f"{error_lines}\n"
+            "Set `llm.provider` explicitly or use `--llm-method`."
+        )
+
+    def _initialize_openai_backend(self, *, strict_preflight: bool) -> None:
+        if (
+            strict_preflight
+            and self._config.preflight_check
+            and not self._is_openai_endpoint_reachable()
+        ):
+            raise RuntimeError(
+                "OpenAI-compatible endpoint is unreachable at "
+                f"{self._config.base_url}. Start your server, set "
+                "`llm.provider: hf_transformers`, or use `--llm-method`."
+            )
+        self._client = AsyncOpenAI(
+            base_url=self._config.base_url,
+            api_key=self._config.api_key,
+            timeout=float(self._config.timeout_seconds),
+        )
+
+    def _initialize_hf_backend(self) -> None:
+        self._load_hf_backend()
+
+    def _is_openai_endpoint_reachable(self) -> bool:
+        parsed = urlparse(self._config.base_url)
+        host = parsed.hostname
+        if not host:
+            return False
+        if parsed.port is not None:
+            port = parsed.port
+        else:
+            port = 443 if parsed.scheme == "https" else 80
+
+        try:
+            with socket.create_connection(
+                (host, port),
+                timeout=float(self._config.preflight_timeout_seconds),
+            ):
+                return True
+        except OSError:
+            return False
+
+    async def _generate_with_retries(self, messages: list[dict[str, str]]) -> str:
         use_json_mode = self._config.json_mode
         for attempt in range(self._config.retries + 1):
             try:
@@ -92,13 +178,14 @@ class LLMClient:
     async def _generate_hf_with_retries(self, messages: list[dict[str, str]]) -> str:
         for attempt in range(self._config.retries + 1):
             try:
-                return await asyncio.to_thread(self._hf_generate_sync, messages)
+                async with self._hf_lock:
+                    return await asyncio.to_thread(self._generate_hf_sync, messages)
             except Exception as exc:  # noqa: BLE001
                 if attempt >= self._config.retries:
                     raise
                 sleep_for = min(2**attempt, 30) + random.uniform(0.0, 0.25)
                 LOGGER.warning(
-                    "HF request failed (%s/%s): %s. Retrying in %.2fs.",
+                    "Local HF generation failed (%s/%s): %s. Retrying in %.2fs.",
                     attempt + 1,
                     self._config.retries + 1,
                     type(exc).__name__,
@@ -106,7 +193,7 @@ class LLMClient:
                 )
                 await asyncio.sleep(sleep_for)
 
-        raise RuntimeError("HF request failed after retries")
+        raise RuntimeError("Local HF generation failed after retries")
 
     async def _chat_completion(
         self,
@@ -114,15 +201,14 @@ class LLMClient:
         use_json_mode: bool,
     ) -> str:
         if self._client is None:
-            raise RuntimeError("OpenAI-compatible backend not initialized")
+            raise RuntimeError("OpenAI-compatible client is not initialized")
         params: dict[str, Any] = {
             "model": self._config.model,
             "messages": messages,
             "temperature": self._config.temperature,
             "max_tokens": self._config.max_tokens,
+            "top_p": self._config.top_p,
         }
-        if self._config.top_p is not None:
-            params["top_p"] = self._config.top_p
         if use_json_mode:
             params["response_format"] = {"type": "json_object"}
 
@@ -148,6 +234,113 @@ class LLMClient:
 
         return str(content).strip()
 
+    def _load_hf_backend(self) -> None:
+        try:
+            import torch
+            from transformers import AutoModelForCausalLM, AutoTokenizer
+        except ImportError as exc:
+            raise RuntimeError(
+                "hf_transformers backend requires 'transformers' and 'torch' packages"
+            ) from exc
+
+        model_ref = self._config.model
+        tokenizer_kwargs: dict[str, Any] = {
+            "trust_remote_code": self._config.hf_trust_remote_code,
+        }
+        if self._config.hf_cache_dir:
+            tokenizer_kwargs["cache_dir"] = self._config.hf_cache_dir
+
+        self._hf_tokenizer = AutoTokenizer.from_pretrained(
+            model_ref, **tokenizer_kwargs)
+        if (
+            self._hf_tokenizer.pad_token_id is None
+            and self._hf_tokenizer.eos_token_id is not None
+        ):
+            self._hf_tokenizer.pad_token = self._hf_tokenizer.eos_token
+
+        model_kwargs: dict[str, Any] = dict(tokenizer_kwargs)
+        model_kwargs["torch_dtype"] = self._resolve_torch_dtype(torch)
+        if self._config.hf_device_map.strip():
+            model_kwargs["device_map"] = self._config.hf_device_map
+
+        self._hf_model = AutoModelForCausalLM.from_pretrained(
+            model_ref, **model_kwargs)
+
+    def _resolve_torch_dtype(self, torch_module: Any) -> Any:
+        dtype = self._config.hf_torch_dtype
+        if dtype == HFTorchDType.AUTO:
+            return "auto"
+        if dtype == HFTorchDType.FLOAT16:
+            return torch_module.float16
+        if dtype == HFTorchDType.BFLOAT16:
+            return torch_module.bfloat16
+        if dtype == HFTorchDType.FLOAT32:
+            return torch_module.float32
+        return "auto"
+
+    def _generate_hf_sync(self, messages: list[dict[str, str]]) -> str:
+        if self._hf_model is None or self._hf_tokenizer is None:
+            raise RuntimeError("HF backend is not initialized")
+
+        import torch
+
+        apply_kwargs: dict[str, Any] = {
+            "tokenize": False,
+            "add_generation_prompt": True,
+        }
+        if self._config.hf_enable_thinking is not None:
+            apply_kwargs["enable_thinking"] = self._config.hf_enable_thinking
+
+        if hasattr(self._hf_tokenizer, "apply_chat_template"):
+            try:
+                rendered = self._hf_tokenizer.apply_chat_template(
+                    messages, **apply_kwargs)
+            except TypeError:
+                apply_kwargs.pop("enable_thinking", None)
+                rendered = self._hf_tokenizer.apply_chat_template(
+                    messages, **apply_kwargs)
+        else:
+            rendered = "\n\n".join(
+                f"{message['role'].upper()}: {message['content']}" for message in messages
+            )
+
+        model_inputs = self._hf_tokenizer([rendered], return_tensors="pt")
+        try:
+            model_inputs = model_inputs.to(self._hf_model.device)
+        except Exception:  # noqa: BLE001
+            pass
+
+        generation_kwargs: dict[str, Any] = {
+            "max_new_tokens": self._config.max_tokens,
+        }
+        if self._hf_tokenizer.eos_token_id is not None:
+            generation_kwargs["pad_token_id"] = self._hf_tokenizer.eos_token_id
+
+        if self._config.temperature <= 0:
+            generation_kwargs["do_sample"] = False
+        else:
+            generation_kwargs["do_sample"] = True
+            generation_kwargs["temperature"] = self._config.temperature
+            generation_kwargs["top_p"] = self._config.top_p
+            if self._config.top_k > 0:
+                generation_kwargs["top_k"] = self._config.top_k
+
+        with torch.no_grad():
+            output_ids = self._hf_model.generate(
+                **model_inputs, **generation_kwargs)
+
+        generated_only = output_ids[0][model_inputs["input_ids"].shape[-1]:]
+        content = self._hf_tokenizer.decode(
+            generated_only, skip_special_tokens=True).strip()
+        return self._normalize_hf_output(content)
+
+    @staticmethod
+    def _normalize_hf_output(content: str) -> str:
+        cleaned = _THINK_BLOCK_PATTERN.sub("", content).strip()
+        if "</think>" in cleaned:
+            cleaned = cleaned.split("</think>", 1)[-1].strip()
+        return cleaned
+
     @staticmethod
     def _looks_like_json_mode_error(exc: Exception) -> bool:
         message = str(exc).lower()
@@ -169,122 +362,3 @@ class LLMClient:
             ConnectionError,
         )
         return isinstance(exc, retryable_types)
-
-    def _initialize_huggingface_backend(self) -> None:
-        try:
-            import torch
-            from transformers import AutoModelForCausalLM, AutoTokenizer
-        except ImportError as exc:
-            raise RuntimeError(
-                "Hugging Face backend requires 'transformers' and 'torch'. "
-                "Install dependencies from requirements.txt."
-            ) from exc
-
-        model_id = self._config.resolved_hf_model()
-        tokenizer_kwargs: dict[str, Any] = {
-            "trust_remote_code": self._config.hf_trust_remote_code,
-            "use_fast": self._config.hf_use_fast_tokenizer,
-        }
-        self._hf_tokenizer = AutoTokenizer.from_pretrained(model_id, **tokenizer_kwargs)
-
-        model_kwargs: dict[str, Any] = {
-            "trust_remote_code": self._config.hf_trust_remote_code,
-        }
-        device_map_value: Any = self._config.hf_device_map
-        if device_map_value.startswith("cuda:"):
-            device_map_value = {"": device_map_value}
-        model_kwargs["device_map"] = device_map_value
-
-        dtype_map = {
-            "float16": torch.float16,
-            "bfloat16": torch.bfloat16,
-            "float32": torch.float32,
-        }
-        if self._config.hf_torch_dtype == "auto":
-            model_kwargs["torch_dtype"] = "auto"
-        else:
-            model_kwargs["torch_dtype"] = dtype_map[self._config.hf_torch_dtype]
-
-        if self._config.hf_load_in_4bit:
-            try:
-                from transformers import BitsAndBytesConfig
-            except ImportError as exc:
-                raise RuntimeError(
-                    "4-bit loading requires bitsandbytes support from transformers."
-                ) from exc
-
-            if self._config.hf_torch_dtype == "bfloat16":
-                compute_dtype = torch.bfloat16
-            elif self._config.hf_torch_dtype == "float32":
-                compute_dtype = torch.float32
-            else:
-                compute_dtype = torch.float16
-
-            model_kwargs["quantization_config"] = BitsAndBytesConfig(
-                load_in_4bit=True,
-                bnb_4bit_quant_type="nf4",
-                bnb_4bit_compute_dtype=compute_dtype,
-            )
-
-        self._hf_model = AutoModelForCausalLM.from_pretrained(model_id, **model_kwargs)
-
-    def _hf_generate_sync(self, messages: list[dict[str, str]]) -> str:
-        if self._hf_model is None or self._hf_tokenizer is None:
-            raise RuntimeError("Hugging Face backend not initialized")
-
-        text = self._build_hf_prompt(messages)
-        model_inputs = self._hf_tokenizer([text], return_tensors="pt")
-        model_inputs = self._move_inputs_to_model_device(model_inputs)
-
-        generate_kwargs: dict[str, Any] = {
-            "max_new_tokens": self._config.max_tokens,
-        }
-        if self._config.temperature > 0:
-            generate_kwargs["do_sample"] = True
-            generate_kwargs["temperature"] = self._config.temperature
-            if self._config.top_p is not None:
-                generate_kwargs["top_p"] = self._config.top_p
-            if self._config.top_k is not None:
-                generate_kwargs["top_k"] = self._config.top_k
-        else:
-            generate_kwargs["do_sample"] = False
-
-        generated_ids = self._hf_model.generate(**model_inputs, **generate_kwargs)
-        input_length = model_inputs["input_ids"].shape[1]
-        output_ids = generated_ids[0][input_length:]
-        content = self._hf_tokenizer.decode(output_ids, skip_special_tokens=True).strip()
-        return self._strip_thinking_block(content)
-
-    def _build_hf_prompt(self, messages: list[dict[str, str]]) -> str:
-        if hasattr(self._hf_tokenizer, "apply_chat_template"):
-            kwargs: dict[str, Any] = {
-                "tokenize": False,
-                "add_generation_prompt": True,
-            }
-            if self._config.hf_enable_thinking is not None:
-                kwargs["enable_thinking"] = self._config.hf_enable_thinking
-            try:
-                return self._hf_tokenizer.apply_chat_template(messages, **kwargs)
-            except TypeError:
-                kwargs.pop("enable_thinking", None)
-                return self._hf_tokenizer.apply_chat_template(messages, **kwargs)
-
-        # Fallback if tokenizer has no chat template.
-        lines: list[str] = []
-        for message in messages:
-            role = message.get("role", "user")
-            content = message.get("content", "")
-            lines.append(f"{role}: {content}")
-        lines.append("assistant:")
-        return "\n".join(lines)
-
-    def _move_inputs_to_model_device(self, model_inputs: Any) -> Any:
-        try:
-            return model_inputs.to(self._hf_model.device)
-        except Exception:  # noqa: BLE001
-            return model_inputs
-
-    @staticmethod
-    def _strip_thinking_block(text: str) -> str:
-        cleaned = _THINK_BLOCK_RE.sub("", text)
-        return cleaned.strip()

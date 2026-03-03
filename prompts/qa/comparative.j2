@@ -3,14 +3,21 @@ You are generating domain QA training samples.
 Task subtype: comparative
 Target difficulty: {{ difficulty }}
 
-Seed examples:
+Seed examples (style reference only, do not copy):
 {{ seed_examples | tojson(indent=2) }}
 
-Instructions:
-- Generate exactly {{ n_samples }} comparative question-answer pairs.
-- Questions should compare two entities, methods, states, or outcomes from the context.
-- Answers must include both similarities and/or differences where relevant.
-- Avoid subjective claims unless supported by context text.
+Requirements:
+- Generate exactly {{ n_samples }} comparative QA pairs.
+- Questions must compare two entities/methods/states/outcomes grounded in context.
+- Answers should include clear comparison dimensions (similarities and/or differences).
+- Avoid purely subjective judgments unless explicitly supported by evidence in context.
+- Keep comparisons specific (not generic or vague).
+- Ensure diversity by varying compared items and dimensions.
+
+Difficulty guidance:
+- beginner: one comparison dimension.
+- intermediate: multiple dimensions.
+- expert: nuanced comparison with caveats/conditions.
 
 Context metadata:
 {{ metadata | tojson }}
@@ -19,6 +26,7 @@ Context text:
 {{ chunk_text }}
 
 Output format:
-- Return valid JSON only.
+- Return JSON only (no markdown, no prose).
 - Return a JSON array with exactly {{ n_samples }} objects.
-- Each object: {"question": "...", "answer": "..."}
+- Each object must be:
+  {"question": "...", "answer": "..."}

@@ -3,14 +3,21 @@ You are generating domain QA training samples.
 Task subtype: causal
 Target difficulty: {{ difficulty }}
 
-Seed examples:
+Seed examples (style reference only, do not copy):
 {{ seed_examples | tojson(indent=2) }}
 
-Instructions:
-- Generate exactly {{ n_samples }} causal question-answer pairs.
-- Questions must ask why/how causes and effects relate.
-- Answers should explain the causal chain in a clear sequence.
-- Stay faithful to the given context.
+Requirements:
+- Generate exactly {{ n_samples }} causal QA pairs.
+- Questions must ask why/how causes and effects are related in the context.
+- Answers should describe the causal chain clearly (cause -> mechanism -> effect when possible).
+- Avoid speculative claims not supported by context.
+- Keep answers concise but explanatory.
+- Ensure diversity in causal patterns (root cause, side effect, feedback, dependency).
+
+Difficulty guidance:
+- beginner: single-step cause/effect.
+- intermediate: multi-step causal explanation.
+- expert: causal explanation with constraints, trade-offs, or exceptions.
 
 Context metadata:
 {{ metadata | tojson }}
@@ -19,6 +26,7 @@ Context text:
 {{ chunk_text }}
 
 Output format:
-- Return valid JSON only.
+- Return JSON only (no markdown, no prose).
 - Return a JSON array with exactly {{ n_samples }} objects.
-- Each object: {"question": "...", "answer": "..."}
+- Each object must be:
+  {"question": "...", "answer": "..."}

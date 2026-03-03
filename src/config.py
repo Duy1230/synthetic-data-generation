@@ -4,22 +4,54 @@ from __future__ import annotations
 
 import hashlib
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any
 
 import yaml
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from src.schemas import Difficulty, InputFormat, OutputFormat, TaskType
+from src.schemas import Difficulty, InputFormat, OutputFormat, StringEnum, TaskType
 
-SubtypeSelection = Literal["random", "round_robin", "all"]
-EvolutionStrategy = Literal["deepen", "constrain", "concretize", "widen"]
-LLMBackend = Literal["openai_compatible", "huggingface_local"]
-TorchDType = Literal["auto", "float16", "bfloat16", "float32"]
+
+class SubtypeSelection(StringEnum):
+    RANDOM = "random"
+    ROUND_ROBIN = "round_robin"
+    ALL = "all"
+
+
+class EvolutionStrategy(StringEnum):
+    DEEPEN = "deepen"
+    CONSTRAIN = "constrain"
+    CONCRETIZE = "concretize"
+    WIDEN = "widen"
+
+
+class OutputFileType(StringEnum):
+    AUTO = "auto"
+    JSONL = "jsonl"
+    JSON = "json"
+
+
+class LLMProvider(StringEnum):
+    AUTO = "auto"
+    OPENAI_COMPATIBLE = "openai_compatible"
+    HF_TRANSFORMERS = "hf_transformers"
+
+
+class LLMAutoPreference(StringEnum):
+    OPENAI_COMPATIBLE = "openai_compatible"
+    HF_TRANSFORMERS = "hf_transformers"
+
+
+class HFTorchDType(StringEnum):
+    AUTO = "auto"
+    FLOAT16 = "float16"
+    BFLOAT16 = "bfloat16"
+    FLOAT32 = "float32"
 
 
 class InputConfig(BaseModel):
     path: str
-    format: InputFormat = "jsonl"
+    format: InputFormat = InputFormat.JSONL
     text_fields: list[str] = Field(default_factory=lambda: ["text"])
     id_field: str | None = None
     metadata_fields: list[str] = Field(default_factory=list)
@@ -49,64 +81,67 @@ class ChunkingConfig(BaseModel):
 
 
 class LLMConfig(BaseModel):
-    backend: LLMBackend = "openai_compatible"
+    provider: LLMProvider = LLMProvider.AUTO
+    auto_preference: LLMAutoPreference = LLMAutoPreference.OPENAI_COMPATIBLE
     base_url: str = "http://localhost:8000/v1"
     api_key: str = "not-needed"
     model: str
     temperature: float = Field(default=0.7, ge=0.0, le=2.0)
-    top_p: float | None = Field(default=None, gt=0.0, le=1.0)
-    top_k: int | None = Field(default=None, ge=1)
+    top_p: float = Field(default=0.95, gt=0.0, le=1.0)
+    top_k: int = Field(default=20, ge=0)
     max_tokens: int = Field(default=2048, gt=0)
     concurrency: int = Field(default=16, ge=1)
     timeout_seconds: int = Field(default=120, gt=0)
     retries: int = Field(default=3, ge=0)
     json_mode: bool = True
+    hf_device_map: str = "auto"
+    hf_torch_dtype: HFTorchDType = HFTorchDType.AUTO
+    hf_trust_remote_code: bool = True
+    hf_cache_dir: str | None = None
+    hf_enable_thinking: bool | None = None
+    preflight_check: bool = True
+    preflight_timeout_seconds: float = Field(default=2.0, gt=0.0)
     system_prompt: str = (
         "You are an expert data generator. Return only valid JSON matching the "
         "requested schema."
     )
-    hf_model_path: str | None = None
-    hf_load_in_4bit: bool = False
-    hf_trust_remote_code: bool = False
-    hf_device_map: str = "auto"
-    hf_torch_dtype: TorchDType = "auto"
-    hf_use_fast_tokenizer: bool = True
-    hf_enable_thinking: bool | None = False
 
     @model_validator(mode="after")
-    def _validate_hf_settings(self) -> "LLMConfig":
-        if self.backend == "huggingface_local":
-            model_path = self.hf_model_path or self.model
-            if not model_path.strip():
-                raise ValueError(
-                    "llm.model or llm.hf_model_path must be provided when "
-                    "llm.backend='huggingface_local'"
-                )
+    def _validate_provider_fields(self) -> "LLMConfig":
+        if not self.model.strip():
+            raise ValueError("llm.model must not be empty")
+        requires_base_url = self.provider in {
+            LLMProvider.OPENAI_COMPATIBLE,
+            LLMProvider.AUTO,
+        }
+        if requires_base_url and not self.base_url.strip():
+            raise ValueError(
+                "llm.base_url must not be empty for openai_compatible/auto"
+            )
         return self
-
-    def resolved_hf_model(self) -> str:
-        if self.hf_model_path and self.hf_model_path.strip():
-            return self.hf_model_path.strip()
-        return self.model
 
 
 class GenerationConfig(BaseModel):
     task_types: list[TaskType] = Field(
         default_factory=lambda: [
-            "qa",
-            "instruct",
-            "summary",
-            "reasoning",
-            "conversation",
-            "creative",
+            TaskType.QA,
+            TaskType.INSTRUCT,
+            TaskType.SUMMARY,
+            TaskType.REASONING,
+            TaskType.CONVERSATION,
+            TaskType.CREATIVE,
         ]
     )
     samples_per_chunk: int = Field(default=3, ge=1)
     prompt_dir: str = "prompts"
     difficulty_levels: list[Difficulty] = Field(
-        default_factory=lambda: ["beginner", "intermediate", "expert"]
+        default_factory=lambda: [
+            Difficulty.BEGINNER,
+            Difficulty.INTERMEDIATE,
+            Difficulty.EXPERT,
+        ]
     )
-    subtype_selection: SubtypeSelection = "random"
+    subtype_selection: SubtypeSelection = SubtypeSelection.RANDOM
     subtypes_per_chunk: int = Field(default=2, ge=1)
     subtype_overrides: dict[TaskType, list[str]] = Field(default_factory=dict)
 
@@ -131,8 +166,7 @@ class GenerationConfig(BaseModel):
                 deduped.append(item)
         if not deduped:
             raise ValueError(
-                "generation.difficulty_levels must include at least one value"
-            )
+                "generation.difficulty_levels must include at least one value")
         return deduped
 
     @field_validator("subtype_overrides")
@@ -143,20 +177,24 @@ class GenerationConfig(BaseModel):
     ) -> dict[TaskType, list[str]]:
         normalized: dict[TaskType, list[str]] = {}
         for task_type, subtypes in value.items():
+            cleaned = [item.strip() for item in subtypes if item.strip()]
+            if not cleaned:
+                continue
             deduped: list[str] = []
-            for subtype in subtypes:
-                cleaned = subtype.strip()
-                if cleaned and cleaned not in deduped:
-                    deduped.append(cleaned)
-            if deduped:
-                normalized[task_type] = deduped
+            for subtype in cleaned:
+                if subtype not in deduped:
+                    deduped.append(subtype)
+            normalized[task_type] = deduped
         return normalized
 
 
 class OutputConfig(BaseModel):
-    format: OutputFormat = "alpaca"
+    format: OutputFormat = OutputFormat.ALPACA
     path: str = "output/sft_dataset.jsonl"
     overwrite: bool = False
+    file_type: OutputFileType = OutputFileType.AUTO
+    include_source: bool = True
+    include_source_context: bool = True
 
 
 class QualityConfig(BaseModel):
@@ -187,17 +225,12 @@ class SelfVerificationConfig(BaseModel):
     enabled: bool = True
     similarity_threshold: float = Field(default=0.5, ge=0.0, le=1.0)
     apply_task_types: list[TaskType] = Field(
-        default_factory=lambda: ["qa", "reasoning", "conversation"]
+        default_factory=lambda: [
+            TaskType.QA,
+            TaskType.REASONING,
+            TaskType.CONVERSATION,
+        ]
     )
-
-    @field_validator("apply_task_types")
-    @classmethod
-    def _validate_apply_task_types(cls, value: list[TaskType]) -> list[TaskType]:
-        deduped: list[TaskType] = []
-        for item in value:
-            if item not in deduped:
-                deduped.append(item)
-        return deduped
 
 
 class SelfRefinementConfig(BaseModel):
@@ -213,10 +246,19 @@ class LLMJudgeConfig(BaseModel):
 class EvolInstructConfig(BaseModel):
     enabled: bool = False
     strategies: list[EvolutionStrategy] = Field(
-        default_factory=lambda: ["deepen", "constrain", "concretize", "widen"]
+        default_factory=lambda: [
+            EvolutionStrategy.DEEPEN,
+            EvolutionStrategy.CONSTRAIN,
+            EvolutionStrategy.CONCRETIZE,
+            EvolutionStrategy.WIDEN,
+        ]
     )
     apply_task_types: list[TaskType] = Field(
-        default_factory=lambda: ["instruct", "reasoning", "creative"]
+        default_factory=lambda: [
+            TaskType.INSTRUCT,
+            TaskType.REASONING,
+            TaskType.CREATIVE,
+        ]
     )
 
     @field_validator("strategies")
@@ -226,22 +268,12 @@ class EvolInstructConfig(BaseModel):
         value: list[EvolutionStrategy],
     ) -> list[EvolutionStrategy]:
         deduped: list[EvolutionStrategy] = []
-        for item in value:
-            if item not in deduped:
-                deduped.append(item)
+        for strategy in value:
+            if strategy not in deduped:
+                deduped.append(strategy)
         if not deduped:
             raise ValueError(
-                "quality_pipeline.evol_instruct.strategies must not be empty"
-            )
-        return deduped
-
-    @field_validator("apply_task_types")
-    @classmethod
-    def _validate_apply_task_types(cls, value: list[TaskType]) -> list[TaskType]:
-        deduped: list[TaskType] = []
-        for item in value:
-            if item not in deduped:
-                deduped.append(item)
+                "quality_pipeline.evol_instruct.strategies cannot be empty")
         return deduped
 
 
@@ -249,9 +281,11 @@ class QualityPipelineConfig(BaseModel):
     self_verification: SelfVerificationConfig = Field(
         default_factory=SelfVerificationConfig
     )
-    self_refinement: SelfRefinementConfig = Field(default_factory=SelfRefinementConfig)
+    self_refinement: SelfRefinementConfig = Field(
+        default_factory=SelfRefinementConfig)
     llm_judge: LLMJudgeConfig = Field(default_factory=LLMJudgeConfig)
-    evol_instruct: EvolInstructConfig = Field(default_factory=EvolInstructConfig)
+    evol_instruct: EvolInstructConfig = Field(
+        default_factory=EvolInstructConfig)
 
 
 class AppConfig(BaseModel):
@@ -262,8 +296,7 @@ class AppConfig(BaseModel):
     output: OutputConfig = Field(default_factory=OutputConfig)
     quality: QualityConfig = Field(default_factory=QualityConfig)
     quality_pipeline: QualityPipelineConfig = Field(
-        default_factory=QualityPipelineConfig
-    )
+        default_factory=QualityPipelineConfig)
     checkpoint: CheckpointConfig = Field(default_factory=CheckpointConfig)
 
     def run_hash(self) -> str:

@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any, Iterator
 
 from src.config import InputConfig
-from src.schemas import DomainDocument
+from src.schemas import DomainDocument, InputFormat
 
 LOGGER = logging.getLogger(__name__)
 
@@ -108,11 +108,11 @@ def iter_source_records(input_config: InputConfig) -> Iterator[dict[str, Any]]:
     if not path.exists():
         raise FileNotFoundError(f"Input file not found: {path}")
 
-    if input_config.format == "jsonl":
+    if input_config.format == InputFormat.JSONL:
         yield from _iter_jsonl_records(path=path, encoding=input_config.encoding)
         return
 
-    if input_config.format == "json":
+    if input_config.format == InputFormat.JSON:
         yield from _iter_json_records(path=path, encoding=input_config.encoding)
         return
 

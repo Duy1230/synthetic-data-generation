@@ -192,7 +192,7 @@ class ResponseParser:
         response_text: str,
         chunk: TextChunk,
         subtype: str = "general",
-        difficulty: Difficulty = "intermediate",
+        difficulty: Difficulty = Difficulty.INTERMEDIATE,
         expected_count: int | None = None,
     ) -> list[GeneratedSample]:
         try:
@@ -222,9 +222,14 @@ class ResponseParser:
             )
             sample_id = hashlib.sha1(seed.encode("utf-8")).hexdigest()[:20]
             metadata = dict(chunk.metadata)
-            metadata["task_type"] = task_type
+            metadata["task_type"] = task_type.value
             metadata["subtype"] = subtype
-            metadata["difficulty"] = difficulty
+            metadata["difficulty"] = difficulty.value
+            metadata["source_doc_id"] = chunk.doc_id
+            metadata["source_chunk_id"] = chunk.chunk_id
+            metadata["source_context"] = chunk.text
+            metadata["source_start_char"] = chunk.start_char
+            metadata["source_end_char"] = chunk.end_char
 
             try:
                 sample = GeneratedSample(
